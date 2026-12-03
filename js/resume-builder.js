@@ -590,7 +590,7 @@
     return out;
   }
 
-  // ---------- Colours (same palettes as the Word file: resume_docx.py) ----------
+  // ---------- Colours (same palettes as the backend's resume_docx.py) ----------
   // head: header + headings, org: organisation names, accent: dates, bullets
   // and lines, hi: highlighted last name, side: side column, soft: header text.
   const THEMES = [
@@ -764,9 +764,9 @@
     document.body.style.overflow = "";
   }
   // ---------- CV pass (paid downloads) ----------
-  // Building and previewing are free; downloading needs a pass. The Word
-  // file is checked on the server; the PDF is printed by the browser, so the
-  // print copy is only laid out once the server says the pass is active.
+  // Building and previewing are free; downloading needs a pass. The PDF is
+  // printed by the browser, so the print copy is only laid out once the
+  // server says the pass is active.
   let pass = null;
   async function billing(path, body) {
     const t = await token();
@@ -905,50 +905,6 @@
     setTimeout(() => window.print(), 50);
   }
 
-  // The same CV as an editable Word file, built by the backend in the
-  // template's look. Only the CV fields and the (already small) photo are
-  // sent; logos stay in the browser.
-  async function downloadWord() {
-    const btn = $("#rb-download-word");
-    const say = (t) => { $("#rb-word-status").textContent = t; };
-    const t = await token();
-    if (!t) return say("Please log in again.");
-    if (!(await ensurePass())) return;
-    btn.disabled = true;
-    say("Making your Word file…");
-    try {
-      const fields = JSON.parse(JSON.stringify(cv, (k, v) => (k === "photo" || k === "logo" ? undefined : v)));
-      let r;
-      try {
-        r = await fetch(`${API}/docx`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${t}` },
-          body: JSON.stringify({ resume: fields, photo: cv.photo || "", theme, layout }),
-        });
-      } catch {
-        throw new Error("Couldn't reach the server. Check your connection and try again.");
-      }
-      if (r.status === 404) throw new Error("Word download isn't available yet. Use Download PDF for now.");
-      if (r.status === 402) { say(""); await loadPass(); showPass(); return; }
-      if (!r.ok) {
-        const data = await r.json().catch(() => ({}));
-        throw new Error(errorText(data, "Couldn't make the Word file. Please try again."));
-      }
-      const blob = await r.blob();
-      const url = URL.createObjectURL(blob);
-      const a = el("a", { href: url, download: `${(cv.name || "").replace(/[^\w \-]+/g, "").trim() || "My"} - CV.docx` });
-      document.body.append(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
-      say("Downloaded. Open it in Word or Google Docs to edit; the layout may differ slightly from the PDF.");
-    } catch (err) {
-      say(err.message);
-    } finally {
-      btn.disabled = false;
-    }
-  }
-
   // ---------- Start ----------
   async function start() {
     const session = window.SCA && window.SCA.ready ? await window.SCA.getSession() : null;
@@ -985,7 +941,6 @@
     $("#rb-preview-btn-2").addEventListener("click", openPreview);
     $("#rb-close").addEventListener("click", closePreview);
     $("#rb-download").addEventListener("click", download);
-    $("#rb-download-word").addEventListener("click", downloadWord);
     $("#rb-layout").addEventListener("change", (e) => setLayout(e.target.value));
     $("#rb-colours-btn").addEventListener("click", () => toggleColours());
     $("#rb-pass-close").addEventListener("click", closePass);

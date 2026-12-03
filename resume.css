@@ -276,7 +276,7 @@
 
 /* Colours: a button in the preview bar opens a panel of ready-made
    colours (small pictures of the CV) and the student's own two colours.
-   The colours themselves are set from js (same palettes as the Word file). */
+   The colours themselves are set from js (same palettes as the backend). */
 .rb-colours-btn {
   display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: #fff; border-radius: 999px;
   padding: 5px 12px 5px 5px; font: inherit; font-size: .88rem; cursor: pointer; min-height: 38px;
@@ -359,7 +359,7 @@
 @media (max-width: 600px) {
   /* Preview bar: one compact row of buttons instead of three stacked. */
   .rb-preview-bar { padding: 8px 12px; gap: 8px; }
-  .rb-preview-bar > .rb-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .rb-preview-bar > .rb-row { display: grid; grid-template-columns: 1fr; gap: 8px; width: 100%; }
   .rb-preview-bar > .rb-row .btn { width: 100%; justify-content: center; padding-left: 8px; padding-right: 8px; min-height: 44px; }
   .rb-preview-bar > .rb-row #rb-close { grid-column: 1 / -1; order: 3; min-height: 40px; }
   .rb-preview-bar .rb-small { font-size: .78rem; }

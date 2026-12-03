@@ -824,7 +824,8 @@
     const line = $("#rb-pass-line");
     if (!line) return pass;
     line.replaceChildren();
-    if (pass && pass.paywall && pass.active && pass.paid_until) line.textContent = `CV pass active until ${dateText(pass.paid_until)}.`;
+    if (pass && pass.paywall && pass.active && pass.paid_until)
+      line.textContent = `CV pass active until ${dateText(pass.paid_until)}` + (pass.cv_name ? `, for ${pass.cv_name}'s CV.` : ".");
     else if (pass && pass.pending) line.textContent = "We're checking your payment. Downloads switch on as soon as it's approved.";
     return pass;
   }
@@ -924,8 +925,29 @@
     node.replaceChildren(canvas);
   }
 
+  /** One pass, one person's CV: the server checks the CV's name against the
+      one this pass is for, and asks before using the one free name change. */
+  async function checkName() {
+    if (!pass || !pass.paywall) return true;
+    const name = (cv.name || "").trim();
+    if (!name) { alert("Add your full name at the top of the CV before downloading."); return false; }
+    try {
+      let r = await billing("download", { name });
+      if (r.confirm) {
+        const ok = confirm(`Your CV pass is for ${r.name}. Change it to ${name}?\n\n` +
+          "A CV pass covers one person's CV. You can change the name once per pass, so only do this if it's your own name.");
+        if (!ok) return false;
+        r = await billing("download", { name, confirm: true });
+      }
+      if (r.ok === false) { alert(r.message || "This CV pass is for another name."); return false; }
+    } catch (e) { alert(e.message); return false; }
+    loadPass();
+    return true;
+  }
+
   async function download() {
     if (!(await ensurePass())) return;
+    if (!(await checkName())) return;
     const pages = await buildPages();
     pages.forEach((pg) => pg.querySelectorAll(".cv-logo:not([style]), .cv-photo-initials").forEach(initialsToPicture));
     const print = $("#rb-print");

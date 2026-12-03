@@ -553,37 +553,134 @@
     return out;
   }
 
-  // ---------- Colour themes (same palettes as the Word file) ----------
+  // ---------- Colours (same palettes as the Word file: resume_docx.py) ----------
+  // head: header + headings, org: organisation names, accent: dates, bullets
+  // and lines, hi: highlighted last name, side: side column, soft: header text.
   const THEMES = [
-    ["classic", "Classic", "#1C2B4A", "#B3141F"], ["ocean", "Ocean", "#0F3D4C", "#C2571A"],
-    ["forest", "Forest", "#1E3A2A", "#9A6B12"], ["plum", "Plum", "#3A1D4A", "#B0305C"],
-    ["royal", "Royal", "#14357F", "#9C6512"], ["charcoal", "Charcoal", "#2A2A2A", "#1F7A70"],
-  ];
+    ["classic", "Classic", "1C2B4A", "24396B", "B3141F", "F0A5AA", "F2F0ED", "D5DBE8"],
+    ["midnight", "Midnight", "0B1736", "1B2D5C", "2368B8", "9CC7F5", "EFF2F8", "C9D3EA"],
+    ["royal", "Royal", "14357F", "1A47A6", "9C6512", "FFD983", "EEF2FA", "D2DCF0"],
+    ["ocean", "Ocean", "0F3D4C", "155E70", "C2571A", "F6C59C", "EDF4F5", "CFE3E8"],
+    ["teal", "Teal", "0B4D4A", "0F6460", "B8492F", "F4B6A4", "ECF5F4", "CCE5E3"],
+    ["forest", "Forest", "1E3A2A", "2B5A3D", "9A6B12", "E6CF7E", "EFF3EC", "D3E2D6"],
+    ["olive", "Olive", "3D4220", "555C2C", "A0522D", "E3C9A0", "F3F3EC", "DADCC6"],
+    ["plum", "Plum", "3A1D4A", "5A2F72", "B0305C", "F2A7C3", "F4EFF5", "E0D3E8"],
+    ["burgundy", "Burgundy", "5C1A2B", "7A2438", "9E6F1F", "F0C987", "F6EFEF", "E8D0D5"],
+    ["espresso", "Espresso", "3B2A20", "5A4030", "A9561F", "EBC39D", "F6F1EC", "E0D2C5"],
+    ["slate", "Slate", "334155", "475569", "0E7490", "99D6E6", "F1F5F9", "CBD5E1"],
+    ["charcoal", "Charcoal", "2A2A2A", "3D3D3D", "1F7A70", "9ED8CF", "F2F2F2", "D9D9D9"],
+  ].map(([id, label, head, org, accent, hi, side, soft]) => ({ id, label, head, org, accent, hi, side, soft }));
+
+  // The student's own colours: shades adjusted so the text stays readable.
+  const chans = (h) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const mix = (a, b, t) => chans(a).map((x, i) => Math.round(x + (chans(b)[i] - x) * t).toString(16).padStart(2, "0")).join("").toUpperCase();
+  function luminance(h) {
+    const [r, g, b] = chans(h).map((c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+  function darkenForWhite(h, ratio) {
+    for (let i = 0; i < 20 && 1.05 / (luminance(h) + 0.05) < ratio; i++) h = mix(h, "000000", 0.08);
+    return h;
+  }
+  function customTheme(main, accent) {
+    main = main.toUpperCase(); accent = accent.toUpperCase();
+    const head = darkenForWhite(main, 7);
+    return { id: `custom:#${main}:#${accent}`, label: "Your own", head, org: head, accent: darkenForWhite(accent, 3.6),
+      hi: mix(accent, "FFFFFF", 0.55), side: mix(head, "FFFFFF", 0.93), soft: mix(head, "FFFFFF", 0.78) };
+  }
+  function themeFor(id) {
+    const m = /^custom:#([0-9A-Fa-f]{6}):#([0-9A-Fa-f]{6})$/.exec(id || "");
+    if (m) return customTheme(m[1], m[2]);
+    return THEMES.find((t) => t.id === id) || THEMES[0];
+  }
+
   const THEME_KEY = "sca-resume-theme";
   let theme = "classic";
-  try { theme = localStorage.getItem(THEME_KEY) || "classic"; } catch { /* ignore */ }
-  if (!THEMES.some(([id]) => id === theme)) theme = "classic";
+  try { theme = themeFor(localStorage.getItem(THEME_KEY)).id; } catch { /* ignore */ }
 
-  function applyTheme() {
-    document.body.dataset.cvTheme = theme;
-    document.querySelectorAll(".rb-swatch").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.theme === theme)));
-  }
-
-  function renderThemes() {
-    const box = $("#rb-themes");
-    if (!box || box.querySelector(".rb-swatch")) return;
-    for (const [id, label, a, b] of THEMES) {
-      box.append(el("button", {
-        type: "button", class: "rb-swatch", "data-theme": id, "aria-pressed": "false", title: label, "aria-label": `${label} colours`,
-        onclick: () => {
-          theme = id;
-          try { localStorage.setItem(THEME_KEY, id); } catch { /* ignore */ }
-          applyTheme();
-        },
-      }, el("i", { style: `--a:${a};--b:${b}` }), el("span", { text: label })));
-    }
+  function setTheme(id) {
+    theme = themeFor(id).id;
+    try { localStorage.setItem(THEME_KEY, theme); } catch { /* ignore */ }
     applyTheme();
   }
+
+  function applyTheme() {
+    const t = themeFor(theme);
+    let style = $("#rb-theme-style");
+    if (!style) { style = el("style", { id: "rb-theme-style" }); document.head.append(style); }
+    style.textContent = `.cv-page{--cv-navy:#${t.head};--cv-navy-text:#${t.org};--cv-red:#${t.accent};` +
+      `--cv-rose:#${t.hi};--cv-side:#${t.side};--cv-head-soft:#${t.soft}}`;
+    document.querySelectorAll(".rb-theme").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.theme === theme)));
+    const own = theme.startsWith("custom:");
+    const btn = $("#rb-colours-btn");
+    if (btn) {
+      btn.querySelector("i").style.cssText = `--a:#${t.head};--b:#${t.accent}`;
+      btn.querySelector("b").textContent = t.label;
+    }
+    const ownBox = $("#rb-own");
+    if (ownBox) ownBox.classList.toggle("is-on", own);
+    // Start "your own" from the colours picked last.
+    if (!own && $("#rb-own-main")) { $("#rb-own-main").value = "#" + t.head.toLowerCase(); $("#rb-own-accent").value = "#" + t.accent.toLowerCase(); }
+  }
+
+  /** A small picture of the CV in these colours. */
+  function thumb(t) {
+    return el("span", { class: "rb-thumb", "aria-hidden": "true", style:
+      `--h:#${t.head};--a:#${t.accent};--hi:#${t.hi};--s:#${t.side}` },
+      el("span", { class: "rb-thumb-head" }, el("span"), el("span")),
+      el("span", { class: "rb-thumb-body" }, el("span", { class: "rb-thumb-side" }), el("span", { class: "rb-thumb-main" }, el("span"), el("span"), el("span"))));
+  }
+
+  function renderColours() {
+    const panel = $("#rb-colours");
+    if (!panel || panel.childElementCount) return;
+    const grid = el("div", { class: "rb-theme-grid", role: "group", "aria-label": "Ready-made colours" },
+      THEMES.map((t) => el("button", { type: "button", class: "rb-theme", "data-theme": t.id, "aria-pressed": "false",
+        onclick: () => { setTheme(t.id); toggleColours(false); $("#rb-colours-btn").focus(); } }, thumb(t), el("span", { text: t.label }))));
+    const current = themeFor(theme);
+    const main = el("input", { type: "color", id: "rb-own-main", value: "#" + (theme.startsWith("custom:") ? theme.slice(8, 14) : current.head) });
+    const accent = el("input", { type: "color", id: "rb-own-accent", value: "#" + (theme.startsWith("custom:") ? theme.slice(16, 22) : current.accent) });
+    const useOwn = () => setTheme(`custom:${main.value}:${accent.value}`);
+    main.addEventListener("input", useOwn);
+    accent.addEventListener("input", useOwn);
+    panel.append(
+      el("div", { class: "rb-colours-top" },
+        el("strong", { text: "Choose your CV colours" }),
+        el("button", { type: "button", class: "btn btn-ghost rb-colours-done", text: "Done", onclick: () => toggleColours(false) })),
+      grid,
+      el("div", { class: "rb-own", id: "rb-own" },
+        el("strong", { text: "Your own colours" }),
+        el("label", {}, main, " Main"),
+        el("label", {}, accent, " Accent"),
+        el("span", { class: "rb-small", text: "We adjust the shade if needed so your text stays easy to read." })));
+    applyTheme();
+  }
+
+  function toggleColours(open) {
+    const panel = $("#rb-colours");
+    const btn = $("#rb-colours-btn");
+    if (!panel) return;
+    if (open === undefined) open = panel.hidden;
+    if (open) renderColours();
+    panel.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+    if (open) (panel.querySelector('.rb-theme[aria-pressed="true"]') || panel.querySelector(".rb-theme")).focus();
+  }
+
+  // Close the colours dropdown on a click outside it, or Esc (before Esc
+  // closes the whole preview).
+  document.addEventListener("click", (e) => {
+    const panel = $("#rb-colours");
+    if (panel && !panel.hidden && !e.target.closest(".rb-colours-wrap")) toggleColours(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    const panel = $("#rb-colours");
+    if (e.key === "Escape" && panel && !panel.hidden) {
+      e.stopImmediatePropagation();
+      toggleColours(false);
+      $("#rb-colours-btn").focus();
+    }
+  }, true);
 
   async function openPreview() {
     const missing = problems();
@@ -592,7 +689,8 @@
     overlay.hidden = false;
     document.body.classList.add("no-chat-bubble");
     loadPass();
-    renderThemes();
+    applyTheme();
+    toggleColours(false);
     document.body.style.overflow = "hidden";
     const holder = $("#rb-preview-pages");
     holder.replaceChildren(el("p", { style: "color:#fff;text-align:center", text: "Laying out your CV…" }));
@@ -812,6 +910,7 @@
     $("#rb-close").addEventListener("click", closePreview);
     $("#rb-download").addEventListener("click", download);
     $("#rb-download-word").addEventListener("click", downloadWord);
+    $("#rb-colours-btn").addEventListener("click", () => toggleColours());
     $("#rb-pass-close").addEventListener("click", closePass);
     $("#rb-pass").addEventListener("click", (e) => { if (e.target.id === "rb-pass") closePass(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#rb-pass").hidden) closePass(); });

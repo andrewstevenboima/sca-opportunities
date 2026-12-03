@@ -250,8 +250,11 @@
         <button type="button" class="btn btn-ghost" id="rb-download-word">Download Word</button>
         <button type="button" class="btn btn-primary" id="rb-download">Download PDF</button>
       </div>
-      <div class="rb-themes" id="rb-themes" role="group" aria-label="CV colours">
-        <span class="rb-themes-label">Colours</span>
+      <div class="rb-colours-wrap">
+        <button type="button" class="rb-colours-btn" id="rb-colours-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="rb-colours">
+          <i></i><span>Colours: <b>Classic</b></span><span class="rb-colours-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="rb-colours" id="rb-colours" role="dialog" aria-label="CV colours" hidden></div>
       </div>
       <p class="rb-small" id="rb-word-status" role="status" style="width:100%;margin:0"></p>
       <p class="rb-small" id="rb-pass-line" style="width:100%;margin:0"></p>

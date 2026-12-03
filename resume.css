@@ -328,6 +328,9 @@
   #rb-print .cv-page:last-child { page-break-after: auto; break-after: auto; }
 }
 .rb-actions[hidden] { display: none; }
+.rb-layout-help { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; font-size: .85rem; color: var(--ink-soft); }
+.rb-layout-help p { margin: 0; padding: 8px 10px; background: #F7F5F0; border-radius: 8px; line-height: 1.4; }
+@media (max-width: 700px) { .rb-layout-help { grid-template-columns: 1fr; } }
 .rb-layout { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; }
 .rb-layout select { font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; max-width: 100%; }
 
@@ -365,7 +368,7 @@
   .rb-preview-bar .rb-small { font-size: .78rem; }
   /* Colours: full-width button; the dropdown spans the screen under it. */
   .rb-colours-wrap, .rb-layout { width: 100%; }
-  .rb-layout select { flex: 1; }
+  .rb-layout select { flex: 1; min-width: 0; width: 100%; text-overflow: ellipsis; }
   .rb-colours-btn { width: 100%; justify-content: center; }
   .rb-colours { left: 0; right: 0; width: auto; padding: 10px 12px 12px; max-height: 62vh; }
   .rb-preview-pages { padding: 14px 8px 28px; }

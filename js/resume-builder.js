@@ -114,12 +114,18 @@
   async function api(path, body) {
     const t = await token();
     if (!t) throw new Error("Please log in again.");
-    const r = await fetch(`${API}/${path}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${t}` },
-      body: JSON.stringify(body),
-    });
+    let r;
+    try {
+      r = await fetch(`${API}/${path}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${t}` },
+        body: JSON.stringify(body),
+      });
+    } catch {
+      throw new Error("Couldn't reach the AI helper. Check your connection, or fill in the form yourself.");
+    }
     const data = await r.json().catch(() => ({}));
+    if (r.status === 404) throw new Error("The AI helper isn't available yet. You can fill in the form yourself.");
     if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Something went wrong. Please try again.");
     return data;
   }

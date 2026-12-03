@@ -553,6 +553,38 @@
     return out;
   }
 
+  // ---------- Colour themes (same palettes as the Word file) ----------
+  const THEMES = [
+    ["classic", "Classic", "#1C2B4A", "#B3141F"], ["ocean", "Ocean", "#0F3D4C", "#C2571A"],
+    ["forest", "Forest", "#1E3A2A", "#9A6B12"], ["plum", "Plum", "#3A1D4A", "#B0305C"],
+    ["royal", "Royal", "#14357F", "#9C6512"], ["charcoal", "Charcoal", "#2A2A2A", "#1F7A70"],
+  ];
+  const THEME_KEY = "sca-resume-theme";
+  let theme = "classic";
+  try { theme = localStorage.getItem(THEME_KEY) || "classic"; } catch { /* ignore */ }
+  if (!THEMES.some(([id]) => id === theme)) theme = "classic";
+
+  function applyTheme() {
+    document.body.dataset.cvTheme = theme;
+    document.querySelectorAll(".rb-swatch").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.theme === theme)));
+  }
+
+  function renderThemes() {
+    const box = $("#rb-themes");
+    if (!box || box.querySelector(".rb-swatch")) return;
+    for (const [id, label, a, b] of THEMES) {
+      box.append(el("button", {
+        type: "button", class: "rb-swatch", "data-theme": id, "aria-pressed": "false", title: label, "aria-label": `${label} colours`,
+        onclick: () => {
+          theme = id;
+          try { localStorage.setItem(THEME_KEY, id); } catch { /* ignore */ }
+          applyTheme();
+        },
+      }, el("i", { style: `--a:${a};--b:${b}` }), el("span", { text: label })));
+    }
+    applyTheme();
+  }
+
   async function openPreview() {
     const missing = problems();
     if (missing.length) { alert("Please add " + missing.join(", ") + " first."); return; }
@@ -560,6 +592,7 @@
     overlay.hidden = false;
     document.body.classList.add("no-chat-bubble");
     loadPass();
+    renderThemes();
     document.body.style.overflow = "hidden";
     const holder = $("#rb-preview-pages");
     holder.replaceChildren(el("p", { style: "color:#fff;text-align:center", text: "Laying out your CV…" }));
@@ -716,7 +749,7 @@
         r = await fetch(`${API}/docx`, {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${t}` },
-          body: JSON.stringify({ resume: fields, photo: cv.photo || "" }),
+          body: JSON.stringify({ resume: fields, photo: cv.photo || "", theme }),
         });
       } catch {
         throw new Error("Couldn't reach the server. Check your connection and try again.");

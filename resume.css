@@ -245,26 +245,46 @@
 .rb-stage { position: absolute; left: -10000px; top: 0; visibility: hidden; }
 #rb-print { display: none; }
 
-/* Colour themes the student picks in the preview (the Word file uses the
-   same palettes: resume_docx.THEMES on the backend). */
-body[data-cv-theme="ocean"] .cv-page    { --cv-navy: #0F3D4C; --cv-navy-text: #155E70; --cv-red: #C2571A; --cv-rose: #F6C59C; --cv-side: #EDF4F5; --cv-head-soft: #CFE3E8; }
-body[data-cv-theme="forest"] .cv-page   { --cv-navy: #1E3A2A; --cv-navy-text: #2B5A3D; --cv-red: #9A6B12; --cv-rose: #E6CF7E; --cv-side: #EFF3EC; --cv-head-soft: #D3E2D6; }
-body[data-cv-theme="plum"] .cv-page     { --cv-navy: #3A1D4A; --cv-navy-text: #5A2F72; --cv-red: #B0305C; --cv-rose: #F2A7C3; --cv-side: #F4EFF5; --cv-head-soft: #E0D3E8; }
-body[data-cv-theme="royal"] .cv-page    { --cv-navy: #14357F; --cv-navy-text: #1A47A6; --cv-red: #9C6512; --cv-rose: #FFD983; --cv-side: #EEF2FA; --cv-head-soft: #D2DCF0; }
-body[data-cv-theme="charcoal"] .cv-page { --cv-navy: #2A2A2A; --cv-navy-text: #3D3D3D; --cv-red: #1F7A70; --cv-rose: #9ED8CF; --cv-side: #F2F2F2; --cv-head-soft: #D9D9D9; }
-
-.rb-themes { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; width: 100%; }
-.rb-themes-label { font-size: .85rem; font-weight: 600; margin-right: 4px; }
-.rb-swatch {
-  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: #fff; border-radius: 999px;
-  padding: 4px 10px 4px 4px; font: inherit; font-size: .82rem; cursor: pointer; min-height: 34px;
+/* Colours: a button in the preview bar opens a panel of ready-made
+   colours (small pictures of the CV) and the student's own two colours.
+   The colours themselves are set from js (same palettes as the Word file). */
+.rb-colours-btn {
+  display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: #fff; border-radius: 999px;
+  padding: 5px 12px 5px 5px; font: inherit; font-size: .88rem; cursor: pointer; min-height: 38px;
 }
-.rb-swatch i {
-  width: 22px; height: 22px; border-radius: 50%; display: block; flex-shrink: 0;
+.rb-colours-btn i, .rb-own i {
+  width: 26px; height: 26px; border-radius: 50%; display: block; flex-shrink: 0;
   background: linear-gradient(135deg, var(--a) 0 58%, var(--b) 58% 100%); box-shadow: inset 0 0 0 1px rgba(0,0,0,.12);
 }
-.rb-swatch[aria-pressed="true"] { border-color: #1E1E1E; box-shadow: 0 0 0 2px #1E1E1E inset; font-weight: 600; }
-.rb-swatch:focus-visible { outline: 2px solid #1E1E1E; outline-offset: 2px; }
+.rb-colours-btn[aria-expanded="true"] .rb-colours-caret { transform: rotate(180deg); }
+.rb-colours-btn:focus-visible, .rb-theme:focus-visible { outline: 2px solid #1E1E1E; outline-offset: 2px; }
+.rb-colours {
+  background: #fff; border-bottom: 1px solid var(--line); padding: 12px 16px 14px; max-height: 46vh; overflow-y: auto;
+}
+.rb-colours[hidden] { display: none; }
+.rb-colours-top { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px; }
+.rb-colours-done { min-height: 34px; padding: 4px 14px; }
+.rb-theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; max-width: 900px; }
+.rb-theme {
+  display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 6px 6px 7px; border: 1px solid var(--line);
+  border-radius: 10px; background: #fff; font: inherit; font-size: .8rem; cursor: pointer;
+}
+.rb-theme[aria-pressed="true"] { border-color: #1E1E1E; box-shadow: 0 0 0 2px #1E1E1E inset; font-weight: 600; }
+.rb-thumb { display: flex; flex-direction: column; width: 100%; max-width: 84px; aspect-ratio: 210 / 150; border-radius: 4px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.25); background: #fff; }
+.rb-thumb-head { background: var(--h); height: 34%; border-bottom: 2px solid var(--a); display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 0 0 0 30%; }
+.rb-thumb-head span { display: block; height: 4px; width: 46%; background: #fff; border-radius: 2px; }
+.rb-thumb-head span + span { width: 30%; background: var(--hi); }
+.rb-thumb-body { flex: 1; display: flex; }
+.rb-thumb-side { width: 32%; background: var(--s); }
+.rb-thumb-main { flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 6px; }
+.rb-thumb-main span { display: block; height: 3px; background: #D9D6D0; border-radius: 2px; }
+.rb-thumb-main span:first-child { width: 50%; background: var(--h); }
+.rb-thumb-main span:nth-child(2) { width: 30%; background: var(--a); }
+.rb-own { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 10px; max-width: 900px; }
+.rb-own.is-on { border-style: solid; border-color: #1E1E1E; box-shadow: 0 0 0 1px #1E1E1E inset; }
+.rb-own label { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; cursor: pointer; }
+.rb-own input[type="color"] { width: 40px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; }
+.rb-own .rb-small { width: 100%; margin: 0; }
 
 @media print {
   @page { size: A4; margin: 0; }
@@ -308,11 +328,10 @@ body[data-cv-theme="charcoal"] .cv-page { --cv-navy: #2A2A2A; --cv-navy-text: #3
   .rb-preview-bar > .rb-row .btn { width: 100%; justify-content: center; padding-left: 8px; padding-right: 8px; min-height: 44px; }
   .rb-preview-bar > .rb-row #rb-close { grid-column: 1 / -1; order: 3; min-height: 40px; }
   .rb-preview-bar .rb-small { font-size: .78rem; }
-  /* Colours: one row that scrolls sideways, names hidden. */
-  .rb-themes { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
-  .rb-swatch { padding: 4px; }
-  .rb-swatch span { display: none; }
-  .rb-swatch i { width: 26px; height: 26px; }
+  /* Colours: full-width button; three pictures per row. */
+  .rb-colours-btn { width: 100%; justify-content: center; }
+  .rb-colours { padding: 10px 12px 12px; max-height: 52vh; }
+  .rb-theme-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .rb-preview-pages { padding: 14px 8px 28px; }
 
   /* Payment box: a sheet from the bottom that scrolls inside. */

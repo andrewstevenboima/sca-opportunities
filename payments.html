@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+  <title>Payments | SCA Opportunities</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="canonical" href="https://career.studentcompanionai.rw/account.html" />
+
+  <meta name="theme-color" content="#1A1A1A" />
+  <link rel="manifest" href="site.webmanifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SCA Opps" />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="auth.css" />
+  <link rel="stylesheet" href="community.css" />
+  <link rel="stylesheet" href="resume.css" />
+</head>
+<body>
+
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- ========== HEADER ========== -->
+  <header class="site-header" role="banner">
+    <div class="nav-backdrop" id="nav-backdrop"></div>
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="SCA Opportunities home">
+        <img src="assets/logo.png" alt="" class="brand-mark" />
+        <div class="brand-text">
+          <span class="brand-name">SCA Opportunities</span>
+          <span class="brand-sub">by Student Companion AI</span>
+        </div>
+      </a>
+
+      <button class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="Primary">
+        <button type="button" class="nav-drawer-close" id="nav-drawer-close" aria-label="Close menu">✕</button>
+        <a href="index.html">Home</a>
+        <div class="nav-dropdown" data-nav-dropdown>
+          <button type="button" class="nav-dropdown-toggle" aria-haspopup="true" aria-expanded="false">
+            Explore
+            <span class="nav-dropdown-arrow" aria-hidden="true">▾</span>
+          </button>
+          <div class="nav-dropdown-menu">
+            <a href="opportunities.html">Opportunities</a>
+            <a href="courses.html">Courses</a>
+            <a href="match.html">CV Checker</a>
+            <a href="resume.html">Resume Builder</a>
+            <a href="sources.html">Sources</a>
+          </div>
+        </div>
+        <div class="nav-dropdown" id="nav-community-dropdown">
+          <button type="button" id="nav-dropdown-toggle" class="nav-dropdown-toggle" aria-haspopup="true" aria-expanded="false">
+            Community
+            <span class="nav-badge" id="nav-unread-badge" hidden></span>
+            <span class="nav-dropdown-arrow" aria-hidden="true">▾</span>
+          </button>
+          <div class="nav-dropdown-menu" id="nav-dropdown-menu">
+            <a href="community.html">Common Room</a>
+            <a href="students.html">Students</a>
+            <a href="messages.html">Messages</a>
+          </div>
+        </div>
+        <a href="about.html">About</a>
+        <a href="login.html" id="nav-login">Log In</a>
+        <a href="account.html" id="nav-account" class="nav-active" aria-current="page" hidden>My Account</a>
+        <div class="notif-bell" id="notif-bell" hidden>
+          <button type="button" id="notif-bell-toggle" class="notif-bell-toggle" aria-haspopup="true" aria-expanded="false" aria-label="Notifications">
+            <span aria-hidden="true">🔔</span>
+            <span class="nav-badge" id="notif-unread-badge" hidden></span>
+          </button>
+          <div class="notif-panel" id="notif-panel">
+            <div class="notif-panel-head">
+              <h3>Notifications</h3>
+              <button type="button" id="notif-mark-all-read" class="notif-mark-all">Mark all read</button>
+            </div>
+            <div class="notif-list" id="notif-list"></div>
+            <p class="notif-empty" id="notif-empty" hidden>No notifications yet.</p>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" role="main">
+    <section class="rb-wrap" style="padding-top:32px">
+      <div class="container">
+        <div class="rb-card">
+          <h2>CV pass payments</h2>
+          <p class="rb-lead">Check each one against the MoMo SMS on the receiving phone (amount and transaction ID), then approve it. Approving gives the student 30 days of downloads.</p>
+          <div class="rb-row" role="tablist" style="margin:0 0 14px">
+            <button type="button" class="btn btn-primary" data-state="pending">To check</button>
+            <button type="button" class="btn btn-ghost" data-state="approved">Approved</button>
+            <button type="button" class="btn btn-ghost" data-state="rejected">Rejected</button>
+          </div>
+          <p class="rb-status" id="pay-status" role="status"></p>
+          <div id="pay-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/logo.png" alt="" class="footer-mark" />
+        <div>
+          <p class="footer-name">SCA Opportunities</p>
+          <p class="footer-sub">A product of Student Companion AI</p>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <div>
+          <h4>Platform</h4>
+          <a href="index.html">Home</a>
+          <a href="opportunities.html">Opportunities</a>
+          <a href="courses.html">Courses</a>
+          <a href="sources.html">Sources</a>
+          <a href="about.html">About</a>
+          <a href="match.html">CV Checker</a>
+        <a href="resume.html">Resume Builder</a>
+        </div>
+        <div>
+          <h4>Connect</h4>
+          <a href="mailto:studentcompanionai@gmail.com">Email us</a>
+          <a href="https://studentcompanionai.xyz" target="_blank" rel="noopener">Main site</a>
+          <a href="https://whatsapp.com/channel/0029VajtyR71SWt02iOsLK2l" target="_blank" rel="noopener">WhatsApp Channel</a>
+        </div>
+        <div>
+          <h4>Legal</h4>
+          <a href="privacy.html">Privacy</a>
+          <a href="terms.html">Terms</a>
+        </div>
+      </div>
+
+      <p class="footer-base">© <span id="year">2026</span> Student Companion AI. Opportunities that match your journey.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/regions.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="script.js"></script>
+  <script src="js/payments-page.js"></script>
+  <!-- Student Companion mini chat (test of the partner-site integration) -->
+  <script src="https://chat.studentcompanionai.rw/widget.js" defer data-label="Ask Student Companion"></script>
+</body>
+</html>

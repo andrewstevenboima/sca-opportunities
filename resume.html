@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+  <!-- Primary SEO -->
+  <title>Resume Builder | SCA Opportunities</title>
+  <meta name="description" content="Build a clean, professional CV in the SCA template: upload your current CV or fill in the form, polish it with AI help, preview it and download a PDF." />
+  <meta name="keywords" content="African students opportunities, undergraduate internships Africa, fellowships Africa, scholarships African students, Rwanda internships, Kenya jobs, Nigeria fellowships, Ghana scholarships, Sierra Leone opportunities, ALU careers, Student Companion AI" />
+  <meta name="author" content="Student Companion AI" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <link rel="canonical" href="https://career.studentcompanionai.rw/resume.html" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Resume Builder | SCA Opportunities" />
+  <meta property="og:description" content="Browse 40+ verified internships, jobs, fellowships, scholarships, volunteering, and competitions for African students. Filter by category, country, or eligibility year." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://career.studentcompanionai.rw/resume.html" />
+  <meta property="og:image" content="https://career.studentcompanionai.rw/assets/hero-photo.jpg" />
+  <meta property="og:image:width" content="1920" />
+  <meta property="og:image:height" content="1080" />
+  <meta property="og:site_name" content="SCA Opportunities" />
+  <meta property="og:locale" content="en_US" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Resume Builder | SCA Opportunities" />
+  <meta name="twitter:description" content="Browse 40+ verified internships, jobs, fellowships, scholarships, volunteering, and competitions for African students. Filter by category, country, or eligibility year." />
+  <meta name="twitter:image" content="https://career.studentcompanionai.rw/assets/hero-photo.jpg" />
+
+  <!-- Theme + PWA -->
+  <meta name="theme-color" content="#1A1A1A" />
+  <link rel="manifest" href="site.webmanifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SCA Opps" />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+
+  <!-- Google Fonts: Fraunces + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="community.css" />
+  <!-- The SCA CV template's fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="resume.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/regions.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/site-nav.js"></script>
+  <script>
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+  </script>
+</head>
+<body>
+
+  <!-- Skip to content for accessibility -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- ========== HEADER ========== -->
+  <header class="site-header" role="banner">
+    <div class="nav-backdrop" id="nav-backdrop"></div>
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="SCA Opportunities home">
+        <img src="assets/logo.png" alt="" class="brand-mark" />
+        <div class="brand-text">
+          <span class="brand-name">SCA Opportunities</span>
+          <span class="brand-sub">by Student Companion AI</span>
+        </div>
+      </a>
+
+      <button class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="Primary">
+        <button type="button" class="nav-drawer-close" id="nav-drawer-close" aria-label="Close menu">✕</button>
+        <a href="index.html">Home</a>
+        <div class="nav-dropdown" data-nav-dropdown>
+          <button type="button" class="nav-dropdown-toggle nav-active" aria-haspopup="true" aria-expanded="false">
+            Explore
+            <span class="nav-dropdown-arrow" aria-hidden="true">▾</span>
+          </button>
+          <div class="nav-dropdown-menu">
+            <a href="opportunities.html">Opportunities</a>
+            <a href="courses.html">Courses</a>
+            <a href="match.html">CV Checker</a>
+            <a href="resume.html" class="nav-active" aria-current="page">Resume Builder</a>
+            <a href="sources.html">Sources</a>
+          </div>
+        </div>
+        <div class="nav-dropdown" id="nav-community-dropdown">
+          <button type="button" id="nav-dropdown-toggle" class="nav-dropdown-toggle" aria-haspopup="true" aria-expanded="false">
+            Community
+            <span class="nav-badge" id="nav-unread-badge" hidden></span>
+            <span class="nav-dropdown-arrow" aria-hidden="true">▾</span>
+          </button>
+          <div class="nav-dropdown-menu" id="nav-dropdown-menu">
+            <a href="community.html">Common Room</a>
+            <a href="students.html">Students</a>
+            <a href="messages.html">Messages</a>
+          </div>
+        </div>
+        <a href="about.html">About</a>
+        <a href="login.html" id="nav-login">Log In</a>
+        <a href="account.html" id="nav-account" hidden>My Account</a>
+        <div class="notif-bell" id="notif-bell" hidden>
+          <button type="button" id="notif-bell-toggle" class="notif-bell-toggle" aria-haspopup="true" aria-expanded="false" aria-label="Notifications">
+            <span aria-hidden="true">🔔</span>
+            <span class="nav-badge" id="notif-unread-badge" hidden></span>
+          </button>
+          <div class="notif-panel" id="notif-panel">
+            <div class="notif-panel-head">
+              <h3>Notifications</h3>
+              <button type="button" id="notif-mark-all-read" class="notif-mark-all">Mark all read</button>
+            </div>
+            <div class="notif-list" id="notif-list"></div>
+            <p class="notif-empty" id="notif-empty" hidden>No notifications yet.</p>
+          </div>
+        </div>
+        <a href="https://studentcompanionai.xyz" target="_blank" rel="noopener" class="nav-cta">Main Site ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" role="main">
+
+  <section class="page-header">
+    <div class="container">
+      <h1 class="page-title">Resume Builder</h1>
+      <p class="page-lead">Turn your CV into a clean, professional one in the SCA template. Upload what you have or fill in the form, check every detail, preview it, then download a PDF.</p>
+    </div>
+  </section>
+
+  <section class="rb-wrap">
+    <div class="container">
+
+      <div class="rb-card rb-signin" id="rb-signin" hidden>
+        <h2 style="justify-content:center">Log in to build your CV</h2>
+        <p class="rb-lead">The Resume Builder is free for everyone with an SCA account.</p>
+        <a href="login.html?next=resume.html" class="btn btn-primary">Log in or create an account</a>
+      </div>
+
+      <div id="rb-app" hidden>
+        <div class="rb-card">
+          <h2><span class="rb-num">1</span> Start from your current CV (optional)</h2>
+          <p class="rb-lead">We read it and fill in the form for you. You can also skip this and type everything yourself.</p>
+          <p class="rb-note"><strong>How your CV is used:</strong> the file is read in your browser and only its text is sent to Student Companion AI to arrange it into the form. We don't store it. What you type is kept in this browser only, so you can come back to it. The AI only reorganises what you wrote; check every detail before you download.</p>
+          <div class="rb-row">
+            <label class="btn btn-primary rb-file" id="rb-upload-btn">
+              <span>Upload CV (PDF, Word or text)</span>
+              <input type="file" id="rb-file" accept=".pdf,.docx,.txt" />
+            </label>
+          </div>
+          <details style="margin-top:12px">
+            <summary class="rb-small" style="cursor:pointer">Or paste your CV text</summary>
+            <div class="rb-field" style="margin-top:8px">
+              <textarea id="rb-paste" rows="6" placeholder="Paste your CV here…"></textarea>
+            </div>
+            <button type="button" class="btn btn-ghost" id="rb-paste-btn" style="margin-top:8px">Use this text</button>
+          </details>
+          <p class="rb-status" id="rb-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="rb-card">
+          <h2><span class="rb-num">2</span> Check and complete your details</h2>
+          <p class="rb-lead">Use ✨ Improve on a point to make it clearer. It never adds facts: if a number would help, add it yourself.</p>
+          <div class="rb-review" id="rb-review" hidden></div>
+          <div id="rb-form"></div>
+        </div>
+
+        <div class="rb-card">
+          <h2><span class="rb-num">3</span> Preview and download</h2>
+          <p class="rb-lead">See your CV exactly as it will look, then save it as a PDF.</p>
+          <button type="button" class="btn btn-primary" id="rb-preview-btn">Preview my CV</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="rb-actions" id="rb-actions" hidden>
+    <div class="container">
+      <span class="rb-saved" id="rb-saved"></span>
+      <button type="button" class="btn btn-ghost" id="rb-reset">Start over</button>
+      <button type="button" class="btn btn-primary" id="rb-preview-btn-2">Preview</button>
+    </div>
+  </div>
+
+  </main>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/logo.png" alt="" class="footer-mark" />
+        <div>
+          <p class="footer-name">SCA Opportunities</p>
+          <p class="footer-sub">A product of Student Companion AI</p>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <div>
+          <h4>Platform</h4>
+          <a href="index.html">Home</a>
+          <a href="opportunities.html">Opportunities</a>
+          <a href="courses.html">Courses</a>
+          <a href="sources.html">Sources</a>
+          <a href="about.html">About</a>
+          <a href="match.html">CV Checker</a>
+        </div>
+        <div>
+          <h4>Connect</h4>
+          <a href="mailto:studentcompanionai@gmail.com">Email us</a>
+          <a href="https://studentcompanionai.xyz" target="_blank" rel="noopener">Main site</a>
+          <a href="https://whatsapp.com/channel/0029VajtyR71SWt02iOsLK2l" target="_blank" rel="noopener">WhatsApp Channel</a>
+        </div>
+        <div>
+          <h4>Legal</h4>
+          <a href="privacy.html">Privacy</a>
+          <a href="terms.html">Terms</a>
+        </div>
+      </div>
+
+      <p class="footer-base">© <span id="year">2026</span> Student Companion AI. Opportunities that match your journey.</p>
+    </div>
+  </footer>
+
+  <script src="js/resume-builder.js"></script>
+  <!-- Student Companion mini chat (test of the partner-site integration) -->
+  <script src="https://chat.studentcompanionai.rw/widget.js" defer data-label="Ask Student Companion"></script>
+  <!-- Preview, the hidden layout area and the print copy -->
+  <div class="rb-preview" id="rb-preview" role="dialog" aria-modal="true" aria-labelledby="rb-preview-title" hidden>
+    <div class="rb-preview-bar">
+      <div><strong id="rb-preview-title">Preview</strong> <span class="rb-small" id="rb-preview-count"></span></div>
+      <div class="rb-row">
+        <button type="button" class="btn btn-ghost" id="rb-close">Back to editing</button>
+        <button type="button" class="btn btn-primary" id="rb-download">Download PDF</button>
+      </div>
+      <p class="rb-small" style="width:100%;margin:0">In the print window choose <strong>Save as PDF</strong> as the destination. On a phone, use Share → Print → Save as PDF.</p>
+    </div>
+    <div class="rb-preview-pages" id="rb-preview-pages"></div>
+  </div>
+  <div class="rb-stage" id="rb-stage" aria-hidden="true"></div>
+  <div id="rb-print"></div>
+</body>
+</html>

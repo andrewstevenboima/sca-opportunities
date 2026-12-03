@@ -72,10 +72,18 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("reset-code").focus();
   }
 
+  // After signing in, go back to the page that sent the student here
+  // (login.html?next=resume.html), or to their account. Only a page of this
+  // site, by name, is accepted.
+  function afterLogin() {
+    const next = new URLSearchParams(window.location.search).get("next") || "";
+    window.location.href = /^[a-z][a-z0-9-]*\.html$/.test(next) ? next : "account.html";
+  }
+
   async function finishLogin() {
     await window.SCA.signIn({ email: pending.email, password: pending.password });
     pending = { email: "", password: "" };
-    window.location.href = "account.html";
+    afterLogin();
   }
 
   tabLogin.addEventListener("click", () => switchTab("login"));
@@ -187,7 +195,7 @@ document.addEventListener("DOMContentLoaded", () => {
         university,
       });
       if (data.session) {
-        window.location.href = "account.html";
+        afterLogin();
       } else if (cognito()) {
         pending = { email, password };
         formSignup.reset();

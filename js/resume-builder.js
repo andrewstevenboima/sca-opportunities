@@ -573,6 +573,48 @@
     setTimeout(() => window.print(), 50);
   }
 
+  // The same CV as an editable Word file, built by the backend in the
+  // template's look. Only the CV fields and the (already small) photo are
+  // sent; logos stay in the browser.
+  async function downloadWord() {
+    const btn = $("#rb-download-word");
+    const say = (t) => { $("#rb-word-status").textContent = t; };
+    const t = await token();
+    if (!t) return say("Please log in again.");
+    btn.disabled = true;
+    say("Making your Word file…");
+    try {
+      const fields = JSON.parse(JSON.stringify(cv, (k, v) => (k === "photo" || k === "logo" ? undefined : v)));
+      let r;
+      try {
+        r = await fetch(`${API}/docx`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${t}` },
+          body: JSON.stringify({ resume: fields, photo: cv.photo || "" }),
+        });
+      } catch {
+        throw new Error("Couldn't reach the server. Check your connection and try again.");
+      }
+      if (r.status === 404) throw new Error("Word download isn't available yet. Use Download PDF for now.");
+      if (!r.ok) {
+        const data = await r.json().catch(() => ({}));
+        throw new Error(typeof data.detail === "string" ? data.detail : "Couldn't make the Word file. Please try again.");
+      }
+      const blob = await r.blob();
+      const url = URL.createObjectURL(blob);
+      const a = el("a", { href: url, download: `${(cv.name || "").replace(/[^\w \-]+/g, "").trim() || "My"} - CV.docx` });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      say("Downloaded. Open it in Word or Google Docs to edit; the layout may differ slightly from the PDF.");
+    } catch (err) {
+      say(err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
   // ---------- Start ----------
   async function start() {
     const session = window.SCA && window.SCA.ready ? await window.SCA.getSession() : null;
@@ -604,6 +646,7 @@
     $("#rb-preview-btn-2").addEventListener("click", openPreview);
     $("#rb-close").addEventListener("click", closePreview);
     $("#rb-download").addEventListener("click", download);
+    $("#rb-download-word").addEventListener("click", downloadWord);
     $("#rb-reset").addEventListener("click", () => {
       if (!confirm("Start over? This clears everything you've entered on this device.")) return;
       cv = empty();

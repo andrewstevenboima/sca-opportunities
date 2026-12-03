@@ -131,6 +131,34 @@
     return data;
   }
 
+  // ---------- AI uses left today ----------
+  const AI_LEFT_TEXT = {
+    extract: (n, of) => `AI CV reads left today: <strong>${n} of ${of}</strong>`,
+    improve: (n, of) => `✨ Improve left today: <strong>${n} of ${of}</strong>`,
+  };
+  /** Shows the counts from the server (hidden if it doesn't send them). */
+  function showAiLeft(left) {
+    document.querySelectorAll("[data-ai-left]").forEach((p) => {
+      const kind = p.dataset.aiLeft;
+      const k = left && left[kind];
+      if (!k || typeof k.left !== "number") { p.hidden = true; return; }
+      let html = AI_LEFT_TEXT[kind](k.left, k.limit) + ". Resets tomorrow.";
+      const more = left.pass_limits && left.pass_limits[kind];
+      if (!left.pass && more > k.limit) html += ` A CV pass gives you ${more} a day.`;
+      p.innerHTML = html;
+      p.classList.toggle("is-out", k.left === 0);
+      p.hidden = false;
+    });
+  }
+  async function loadAiLeft() {
+    try {
+      const t = await token();
+      if (!t) return;
+      const r = await fetch(`${API}/limits`, { headers: { Authorization: `Bearer ${t}` } });
+      if (r.ok) showAiLeft((await r.json()).ai_left);
+    } catch { /* the counts are a nice-to-have */ }
+  }
+
   /** The server's message, or a plain one for its form-check errors. */
   function errorText(data, fallback) {
     if (data && typeof data.detail === "string") return data.detail;
@@ -176,7 +204,8 @@
     status("Reading your CV… this takes about 20 seconds.");
     $("#rb-upload-btn").disabled = true;
     try {
-      const { resume } = await api("extract", { text });
+      const { resume, ai_left } = await api("extract", { text });
+      showAiLeft(ai_left);
       const keepPhoto = cv.photo;
       cv = normalise(resume);
       cv.photo = keepPhoto;
@@ -187,6 +216,7 @@
       $("#rb-form").scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (e) {
       status(e.message, "error");
+      loadAiLeft();
     } finally {
       $("#rb-upload-btn").disabled = false;
     }
@@ -268,6 +298,7 @@
       btn.disabled = true; btn.textContent = "Improving…";
       try {
         const r = await api("improve", { kind, text, context: context() });
+        showAiLeft(r.ai_left);
         const box = el("div", { class: "rb-suggest" },
           el("p", { text: r.text }),
           r.tip ? el("p", { class: "rb-tip", text: "Tip: " + r.tip }) : null,
@@ -278,6 +309,7 @@
         after(box);
       } catch (e) {
         alert(e.message);
+        loadAiLeft();
       } finally {
         btn.disabled = false; btn.textContent = "✨ Improve";
       }
@@ -924,6 +956,7 @@
     if (!cv.contact.email && session.user && session.user.email) cv.contact.email = session.user.email;
     renderForm();
     if (hasContent()) setSaved("Your last CV was restored from this browser");
+    loadAiLeft();
 
     $("#rb-file").addEventListener("change", async (e) => {
       const f = e.target.files[0];

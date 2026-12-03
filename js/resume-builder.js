@@ -127,8 +127,20 @@
     }
     const data = await r.json().catch(() => ({}));
     if (r.status === 404) throw new Error("The AI helper isn't available yet. You can fill in the form yourself.");
-    if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Something went wrong. Please try again.");
+    if (!r.ok) throw new Error(errorText(data, "Something went wrong. Please try again."));
     return data;
+  }
+
+  /** The server's message, or a plain one for its form-check errors. */
+  function errorText(data, fallback) {
+    if (data && typeof data.detail === "string") return data.detail;
+    if (data && Array.isArray(data.detail)) {
+      const field = String((data.detail[0] && data.detail[0].loc || []).slice(-1)[0] || "");
+      if (field === "reference") return "That transaction ID doesn't look right. Copy the number after \"Financial Transaction Id\" (or \"TxId\") in your MoMo SMS.";
+      if (field === "phone") return "Enter the MoMo number you paid from, like 078 123 4567.";
+      return "Please check what you entered and try again.";
+    }
+    return fallback;
   }
 
   // ---------- Reading a CV file (same readers as the CV Checker) ----------
@@ -584,7 +596,7 @@
     }
     const data = await r.json().catch(() => ({}));
     if (r.status === 404) return { active: true, paywall: false };   // not switched on yet
-    if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Something went wrong. Please try again.");
+    if (!r.ok) throw new Error(errorText(data, "Something went wrong. Please try again."));
     return data;
   }
   const dateText = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -632,11 +644,12 @@
     const to = pass.pay_to || {};
     const msg = el("p", { class: "rb-pass-msg", role: "status" });
     const phone = el("input", { type: "tel", id: "rb-pay-phone", autocomplete: "tel", inputmode: "tel", placeholder: "078 123 4567" });
-    const ref = el("input", { type: "text", id: "rb-pay-ref", autocomplete: "off", placeholder: "e.g. 12345678901" });
+    const ref = el("input", { type: "text", id: "rb-pay-ref", autocomplete: "off", placeholder: "The ID, or paste the whole SMS" });
     const send = el("button", { type: "submit", class: "btn btn-primary", text: "I've paid" });
     const form = el("form", {},
       el("div", { class: "rb-field" }, el("label", { for: "rb-pay-phone", text: "The MoMo number you paid from" }), phone),
-      el("div", { class: "rb-field" }, el("label", { for: "rb-pay-ref", text: "Transaction ID (from the MoMo SMS)" }), ref),
+      el("div", { class: "rb-field" }, el("label", { for: "rb-pay-ref", text: "Transaction ID (from the MoMo SMS)" }), ref,
+        el("p", { class: "rb-small", style: "margin:4px 0 0", text: "It's the number after \"Financial Transaction Id\" or \"TxId\". Not the date or time." })),
       send, msg);
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -712,7 +725,7 @@
       if (r.status === 402) { say(""); await loadPass(); showPass(); return; }
       if (!r.ok) {
         const data = await r.json().catch(() => ({}));
-        throw new Error(typeof data.detail === "string" ? data.detail : "Couldn't make the Word file. Please try again.");
+        throw new Error(errorText(data, "Couldn't make the Word file. Please try again."));
       }
       const blob = await r.blob();
       const url = URL.createObjectURL(blob);
@@ -736,6 +749,11 @@
     if (!session) {
       $("#rb-signin").hidden = false;
       $("#rb-app").hidden = true;
+      // Came from the "Download your CV" email: come back to it after login.
+      if (new URLSearchParams(location.search).get("download") === "1") {
+        const a = $("#rb-signin a[href^='login.html']");
+        if (a) a.href = "login.html?next=" + encodeURIComponent("resume.html?download=1");
+      }
       return;
     }
     $("#rb-signin").hidden = true;
@@ -774,6 +792,21 @@
       setSaved("");
     });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#rb-preview").hidden) closePreview(); });
+    openFromEmail();
+  }
+
+  /** The "Download your CV" button in our emails links to ?download=1:
+   *  open the preview, ready to download, if a CV is saved in this browser. */
+  function openFromEmail() {
+    const url = new URL(location.href);
+    if (url.searchParams.get("download") !== "1") return;
+    url.searchParams.delete("download");
+    history.replaceState(null, "", url.pathname + url.search + url.hash);
+    if (problems().length) {
+      status("Your CV is saved in the browser where you built it. Open this link there, or build it here, then press Preview and download.", "");
+      return;
+    }
+    openPreview();
   }
 
   // For tests: the layout and data helpers.

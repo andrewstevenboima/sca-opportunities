@@ -113,6 +113,14 @@
 }
 
 /* ---------- 2. The SCA CV template ---------- */
+/* CV fonts: static files on our own site (see assets/fonts/README.md), so a
+   saved PDF keeps real fonts that CV-reading software can read. */
+@font-face { font-family: "CV Sans"; font-style: normal; font-weight: 400; font-display: block; src: url("assets/fonts/cv-sans-400.woff2") format("woff2"); }
+@font-face { font-family: "CV Sans"; font-style: italic; font-weight: 400; font-display: block; src: url("assets/fonts/cv-sans-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "CV Sans"; font-style: normal; font-weight: 600; font-display: block; src: url("assets/fonts/cv-sans-600.woff2") format("woff2"); }
+@font-face { font-family: "CV Sans"; font-style: normal; font-weight: 700; font-display: block; src: url("assets/fonts/cv-sans-700.woff2") format("woff2"); }
+@font-face { font-family: "CV Serif"; font-style: normal; font-weight: 600; font-display: block; src: url("assets/fonts/cv-serif-600.woff2") format("woff2"); }
+@font-face { font-family: "CV Serif"; font-style: normal; font-weight: 700; font-display: block; src: url("assets/fonts/cv-serif-700.woff2") format("woff2"); }
 .cv-page {
   --cv-navy: #1C2B4A;
   --cv-navy-text: #24396B;
@@ -125,13 +133,13 @@
   --cv-line: #D9D6D0;
   --cv-head-soft: #D5DBE8;
   width: 794px; height: 1123px; position: relative; overflow: hidden; background: #fff;
-  font-family: "Source Sans 3", "Source Sans Pro", Arial, sans-serif; color: var(--cv-ink);
+  font-family: "CV Sans", Arial, sans-serif; color: var(--cv-ink);
   font-size: 12px; line-height: 1.38; box-sizing: border-box;
   display: flex; flex-direction: column;
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
 .cv-page *, .cv-page *::before, .cv-page *::after { box-sizing: border-box; }
-.cv-serif { font-family: "Source Serif 4", "Source Serif Pro", Georgia, serif; }
+.cv-serif { font-family: "CV Serif", Georgia, serif; }
 
 /* Header, page 1 */
 .cv-head {
@@ -143,9 +151,9 @@
   flex-shrink: 0;
 }
 .cv-photo-initials {
-  display: grid; place-items: center; font: 600 46px/1 "Source Serif 4", Georgia, serif; color: var(--cv-navy);
+  display: grid; place-items: center; font: 600 46px/1 "CV Serif", Georgia, serif; color: var(--cv-navy);
 }
-.cv-name { font: 700 34px/1.12 "Source Serif 4", Georgia, serif; margin: 0 0 12px; letter-spacing: .2px; color: #fff; }
+.cv-name { font: 700 34px/1.12 "CV Serif", Georgia, serif; margin: 0 0 12px; letter-spacing: .2px; color: #fff; }
 .cv-name .cv-last { color: var(--cv-rose); }
 .cv-headline { font-size: 15.5px; font-weight: 600; margin: 0 0 14px; color: #fff; }
 .cv-tagline { font-size: 13px; color: var(--cv-head-soft); margin: 0; }
@@ -155,7 +163,7 @@
   background: var(--cv-navy); color: #fff; height: 58px; flex-shrink: 0; border-bottom: 4px solid var(--cv-red);
   display: flex; align-items: center; justify-content: space-between; padding: 0 48px;
 }
-.cv-head-mini .cv-mini-name { font: 700 18px/1 "Source Serif 4", Georgia, serif; }
+.cv-head-mini .cv-mini-name { font: 700 18px/1 "CV Serif", Georgia, serif; }
 .cv-head-mini .cv-mini-contact { font-size: 12px; color: var(--cv-head-soft); }
 
 /* Body columns */
@@ -166,7 +174,7 @@
 
 .cv-h {
   display: flex; align-items: center; gap: 12px; margin: 0 0 10px;
-  font-size: 11px; font-weight: 700; letter-spacing: 2.4px; text-transform: uppercase; color: var(--cv-navy);
+  font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--cv-navy);
 }
 .cv-h::after { content: ""; flex: 1; height: 1px; background: var(--cv-line); }
 .cv-h .cv-cont { font-weight: 400; letter-spacing: .3px; text-transform: none; color: var(--cv-mute); font-size: 11.5px; }
@@ -181,7 +189,7 @@
 .cv-entry { display: flex; gap: 12px; margin: 0 0 11px; }
 .cv-logo {
   width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--cv-line); background: #fff center/contain no-repeat;
-  flex-shrink: 0; display: grid; place-items: center; font: 700 11px/1 "Source Sans 3", Arial, sans-serif; color: var(--cv-navy);
+  flex-shrink: 0; display: grid; place-items: center; font: 700 11px/1 "CV Sans", Arial, sans-serif; color: var(--cv-navy);
 }
 .cv-main .cv-logo { width: 34px; height: 34px; }
 .cv-e-title { font-weight: 700; font-size: 12px; color: var(--cv-ink); line-height: 1.3; }
@@ -192,16 +200,19 @@
 .cv-e-dates { color: var(--cv-red); font-size: 10.5px; font-weight: 600; margin: 1px 0 5px; }
 .cv-e-text { font-size: 12px; color: var(--cv-ink-soft); margin: 2px 0 0; }
 .cv-bullets { margin: 0; padding: 0; list-style: none; }
-.cv-bullets li { position: relative; padding-left: 17px; margin: 0 0 3px; font-size: 12px; color: var(--cv-ink-soft); }
+/* The dot sits in the text flow (not positioned), so a saved PDF keeps each
+   bullet's text with its job for CV-reading software. */
+.cv-bullets li { padding-left: 17px; text-indent: -14px; margin: 0 0 3px; font-size: 12px; color: var(--cv-ink-soft); }
 .cv-bullets li::before {
-  content: ""; position: absolute; left: 3px; top: 6px; width: 5px; height: 5px; border-radius: 50%; background: var(--cv-red);
+  content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--cv-red);
+  margin-right: 9px; vertical-align: 2px; text-indent: 0;
 }
 
 /* Profile + headline numbers */
 .cv-summary { font-size: 12.5px; color: var(--cv-ink-soft); margin: 0 0 12px; }
 .cv-stats { display: grid; gap: 10px; margin: 0 0 14px; }
 .cv-stat { border: 1px solid var(--cv-line); border-left: 3px solid var(--cv-red); border-radius: 4px; padding: 9px 10px 8px; }
-.cv-stat b { display: block; font: 700 18px/1.1 "Source Serif 4", Georgia, serif; color: var(--cv-navy); margin: 0 0 3px; }
+.cv-stat b { display: block; font: 700 18px/1.1 "CV Serif", Georgia, serif; color: var(--cv-navy); margin: 0 0 3px; }
 .cv-stat span { font-size: 10.5px; color: var(--cv-mute); line-height: 1.3; display: block; }
 
 /* Recommendations */
@@ -211,7 +222,7 @@
 .cv-quote span { font-size: 10.5px; color: var(--cv-mute); }
 
 /* Skills */
-.cv-skill-group { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--cv-mute); margin: 0 0 5px; }
+.cv-skill-group { font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--cv-mute); margin: 0 0 5px; }
 .cv-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 9px; }
 .cv-chip { border: 1px solid #C9C5BE; background: #fff; border-radius: 999px; padding: 1px 8px; font-size: 10.5px; color: var(--cv-ink-soft); }
 
@@ -228,6 +239,24 @@
   flex-shrink: 0; height: 34px; border-top: 1px solid var(--cv-line); display: flex; align-items: center;
   justify-content: space-between; padding: 0 30px; font-size: 10.5px; color: var(--cv-mute); background: #fff;
 }
+
+/* Simple layout (for online applications): one column, plain text. */
+.cv-simple .cv-s-head { padding: 40px 56px 14px; flex-shrink: 0; border-bottom: 2px solid var(--cv-navy); margin: 0 56px; padding-left: 0; padding-right: 0; }
+.cv-simple .cv-s-name { font: 700 28px/1.15 "CV Serif", Georgia, serif; color: var(--cv-navy); margin: 0 0 6px; }
+.cv-simple .cv-s-headline { font-size: 14px; font-weight: 600; margin: 0 0 6px; color: var(--cv-ink); }
+.cv-simple .cv-s-contact { font-size: 12px; margin: 0 0 3px; color: var(--cv-ink-soft); word-break: break-word; }
+.cv-simple .cv-s-tagline { font-size: 12px; margin: 0; color: var(--cv-mute); }
+.cv-simple .cv-main { padding: 18px 56px 12px; }
+.cv-simple .cv-h { font-size: 13px; letter-spacing: 0; text-transform: none; margin: 0 0 8px; padding-top: 4px; }
+.cv-simple .cv-h::after { background: var(--cv-navy); opacity: .35; }
+.cv-simple .cv-entry { display: block; margin: 0 0 10px; }
+.cv-simple .cv-e-dates { color: var(--cv-mute); }
+.cv-simple .cv-skill-line { margin: 0 0 5px; font-size: 12px; color: var(--cv-ink-soft); }
+.cv-simple .cv-skill-line b { color: var(--cv-ink); }
+.cv-simple .cv-projects { display: block; }
+.cv-simple .cv-project { border: 0; padding: 0; margin: 0 0 10px; }
+.cv-simple .cv-quote { border-left: 0; padding: 0; }
+.cv-simple .cv-foot { padding: 0 56px; }
 
 /* ---------- 3. Preview and print ---------- */
 .rb-preview {
@@ -299,6 +328,8 @@
   #rb-print .cv-page:last-child { page-break-after: auto; break-after: auto; }
 }
 .rb-actions[hidden] { display: none; }
+.rb-layout { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; }
+.rb-layout select { font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; max-width: 100%; }
 
 /* ---------- 4. CV pass (paid downloads) ---------- */
 .rb-pass { position: fixed; inset: 0; z-index: 1100; background: rgba(15, 18, 26, .72); display: flex;
@@ -333,7 +364,8 @@
   .rb-preview-bar > .rb-row #rb-close { grid-column: 1 / -1; order: 3; min-height: 40px; }
   .rb-preview-bar .rb-small { font-size: .78rem; }
   /* Colours: full-width button; the dropdown spans the screen under it. */
-  .rb-colours-wrap { width: 100%; }
+  .rb-colours-wrap, .rb-layout { width: 100%; }
+  .rb-layout select { flex: 1; }
   .rb-colours-btn { width: 100%; justify-content: center; }
   .rb-colours { left: 0; right: 0; width: auto; padding: 10px 12px 12px; max-height: 62vh; }
   .rb-preview-pages { padding: 14px 8px 28px; }

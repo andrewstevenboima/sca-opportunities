@@ -49,7 +49,6 @@
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="community.css" />
   <!-- The SCA CV template's fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="resume.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -250,12 +249,19 @@
         <button type="button" class="btn btn-ghost" id="rb-download-word">Download Word</button>
         <button type="button" class="btn btn-primary" id="rb-download">Download PDF</button>
       </div>
+      <label class="rb-layout"><span>Layout:</span>
+        <select id="rb-layout" aria-describedby="rb-layout-help">
+          <option value="designed">Designed</option>
+          <option value="simple">Simple (for online applications)</option>
+        </select>
+      </label>
       <div class="rb-colours-wrap">
         <button type="button" class="rb-colours-btn" id="rb-colours-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="rb-colours">
           <i></i><span>Colours: <b>Classic</b></span><span class="rb-colours-caret" aria-hidden="true">▾</span>
         </button>
         <div class="rb-colours" id="rb-colours" role="dialog" aria-label="CV colours" hidden></div>
       </div>
+      <p class="rb-small" id="rb-layout-help" style="width:100%;margin:0">Applying on a job website or portal? Choose <strong>Simple</strong>: one column that CV-reading software (ATS) reads cleanly. Use <strong>Designed</strong> to email or print.</p>
       <p class="rb-small" id="rb-word-status" role="status" style="width:100%;margin:0"></p>
       <p class="rb-small" id="rb-pass-line" style="width:100%;margin:0"></p>
       <p class="rb-small" style="width:100%;margin:0">In the print window choose <strong>Save as PDF</strong> as the destination. On a phone, use Share → Print → Save as PDF.</p>

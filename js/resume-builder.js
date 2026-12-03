@@ -385,7 +385,7 @@
     linkedin: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 014 0v4M12 10v7"/></svg>',
   };
   const initials = (s) => (s || "").split(/[\s,.&()-]+/).filter((w) => w && /[A-Za-z]/.test(w[0])).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "•";
-  const logo = (img, name) => img
+  const logo = (img, name) => simple() ? "" : img
     ? `<span class="cv-logo" style="background-image:url('${img}')"></span>`
     : `<span class="cv-logo">${esc(initials(name))}</span>`;
   const range = (a, b) => [a, b].filter(Boolean).join(" – ");
@@ -430,7 +430,9 @@
     if (langs.length) groups.push({ group: "Languages", items: langs });
     if (groups.length) {
       u.push({ sec: "Skills", head: true });
-      groups.forEach((g) => u.push({ sec: "Skills", html: `<div class="cv-skill-group">${esc(g.group)}</div>
+      groups.forEach((g) => u.push({ sec: "Skills", html: simple()
+        ? `<p class="cv-skill-line"><b>${esc(g.group)}:</b> ${g.items.map(esc).join(", ")}</p>`
+        : `<div class="cv-skill-group">${esc(g.group)}</div>
         <div class="cv-chips">${g.items.map((i) => `<span class="cv-chip">${esc(i)}</span>`).join("")}</div>` }));
     }
     return u;
@@ -442,7 +444,9 @@
       u.push({ sec: "Profile", head: true });
       if (cv.summary) u.push({ sec: "Profile", html: `<p class="cv-summary">${esc(cv.summary)}</p>` });
       const stats = cv.highlights.filter((h) => h.value || h.label);
-      if (stats.length) u.push({ sec: "Profile", html: `<div class="cv-stats" style="grid-template-columns:repeat(${stats.length},1fr)">${stats
+      if (stats.length && simple()) u.push({ sec: "Profile", html: `<ul class="cv-bullets">${stats
+        .map((h) => `<li><b>${esc(h.value)}</b> ${esc(h.label)}</li>`).join("")}</ul>` });
+      else if (stats.length) u.push({ sec: "Profile", html: `<div class="cv-stats" style="grid-template-columns:repeat(${stats.length},1fr)">${stats
         .map((h) => `<div class="cv-stat"><b>${esc(h.value)}</b><span>${esc(h.label)}</span></div>`).join("")}</div>` });
     }
     const list = (sec, items, render) => {
@@ -475,7 +479,39 @@
     return u;
   }
 
+  // The simple layout, for online applications: one column, no photo or
+  // logos, contact details as plain text, sections in the order CV-reading
+  // software (applicant tracking systems) expects.
+  function simpleUnits() {
+    const main = mainUnits();
+    const side = sideUnits().filter((x) => x.sec !== "Contact");
+    const take = (list, secs) => list.filter((x) => secs.includes(x.sec));
+    return [
+      ...take(main, ["Profile", "Experience"]), ...take(side, ["Education", "Skills"]),
+      ...take(main, ["Projects", "Research", "Leadership & Volunteering"]),
+      ...take(side, ["Certifications", "Honours & Awards", "Recommendations"]),
+    ];
+  }
+
+  function simpleShell(index) {
+    const name = cv.name || "Your Name";
+    const c = cv.contact;
+    const contact = [c.email, ...c.phones.filter(Boolean), c.location, cleanUrl(c.linkedin), cleanUrl(c.website)]
+      .filter(Boolean).map(esc).join(" | ");
+    const header = index === 0
+      ? `<header class="cv-s-head"><h1 class="cv-s-name">${esc(name)}</h1>
+          ${cv.headline ? `<p class="cv-s-headline">${esc(cv.headline)}</p>` : ""}
+          ${contact ? `<p class="cv-s-contact">${contact}</p>` : ""}
+          ${cv.tagline ? `<p class="cv-s-tagline">${esc(cv.tagline)}</p>` : ""}</header>`
+      : "";
+    const page = el("div", { class: "cv-page cv-simple" });
+    page.innerHTML = `${header}<div class="cv-body"><section class="cv-main"><div class="cv-col" data-col="main"></div></section></div>
+      <footer class="cv-foot"><span>${esc(name)}</span><span class="cv-page-no"></span></footer>`;
+    return page;
+  }
+
   function pageShell(index) {
+    if (simple()) return simpleShell(index);
     const name = cv.name || "Your Name";
     const words = name.trim().split(/\s+/);
     const last = words.length > 1 ? words.pop() : "";
@@ -500,8 +536,8 @@
   async function buildPages() {
     if (document.fonts && document.fonts.ready) {
       await Promise.all([
-        document.fonts.load('700 34px "Source Serif 4"'), document.fonts.load('400 13px "Source Sans 3"'),
-        document.fonts.load('700 13px "Source Sans 3"'),
+        document.fonts.load('700 34px "CV Serif"'), document.fonts.load('400 13px "CV Sans"'),
+        document.fonts.load('600 13px "CV Sans"'), document.fonts.load('700 13px "CV Sans"'),
       ]).catch(() => {});
     }
     const stage = $("#rb-stage");
@@ -512,7 +548,8 @@
       return pages[i];
     };
     page(0);
-    for (const [col, units] of [["main", mainUnits()], ["side", sideUnits()]]) {
+    const columns = simple() ? [["main", simpleUnits()]] : [["main", mainUnits()], ["side", sideUnits()]];
+    for (const [col, units] of columns) {
       let p = 0;
       let lastHead = null;
       for (const unit of units) {
@@ -597,6 +634,17 @@
   const THEME_KEY = "sca-resume-theme";
   let theme = "classic";
   try { theme = themeFor(localStorage.getItem(THEME_KEY)).id; } catch { /* ignore */ }
+
+  const LAYOUT_KEY = "sca-resume-layout";
+  let layout = "designed";
+  try { if (localStorage.getItem(LAYOUT_KEY) === "simple") layout = "simple"; } catch { /* ignore */ }
+  function simple() { return layout === "simple"; }
+
+  async function setLayout(value) {
+    layout = value === "simple" ? "simple" : "designed";
+    try { localStorage.setItem(LAYOUT_KEY, layout); } catch { /* ignore */ }
+    if (!$("#rb-preview").hidden) await renderPreview();
+  }
 
   function setTheme(id) {
     theme = themeFor(id).id;
@@ -692,6 +740,13 @@
     applyTheme();
     toggleColours(false);
     document.body.style.overflow = "hidden";
+    await renderPreview();
+    $("#rb-download").focus();
+  }
+
+  async function renderPreview() {
+    const select = $("#rb-layout");
+    if (select) select.value = layout;
     const holder = $("#rb-preview-pages");
     holder.replaceChildren(el("p", { style: "color:#fff;text-align:center", text: "Laying out your CV…" }));
     const pages = await buildPages();
@@ -702,7 +757,6 @@
       return el("div", { class: "rb-page-frame", style: `width:${PAGE_W * scale}px;height:${1123 * scale}px` }, pg);
     }));
     $("#rb-preview-count").textContent = `${pages.length} page${pages.length > 1 ? "s" : ""}`;
-    $("#rb-download").focus();
   }
   function closePreview() {
     $("#rb-preview").hidden = true;
@@ -817,9 +871,31 @@
   }
   function closePass() { $("#rb-pass").hidden = true; }
 
+  // Draws a badge's initials on a canvas, which prints as a picture: CV-
+  // reading software would otherwise read "AU" or "EL" as words in the CV.
+  function initialsToPicture(node) {
+    const text = node.textContent.trim();
+    if (!text) return;
+    const cs = getComputedStyle(node);
+    const w = node.clientWidth || parseFloat(cs.width);
+    const h = node.clientHeight || parseFloat(cs.height);
+    const ratio = 3;
+    const canvas = el("canvas", { width: Math.round(w * ratio), height: Math.round(h * ratio), "aria-hidden": "true" });
+    canvas.style.cssText = `width:${w}px;height:${h}px;display:block`;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(ratio, ratio);
+    ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    ctx.fillStyle = cs.color;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, w / 2, h / 2 + 1);
+    node.replaceChildren(canvas);
+  }
+
   async function download() {
     if (!(await ensurePass())) return;
     const pages = await buildPages();
+    pages.forEach((pg) => pg.querySelectorAll(".cv-logo:not([style]), .cv-photo-initials").forEach(initialsToPicture));
     const print = $("#rb-print");
     print.replaceChildren(...pages.map((p) => { p.style.transform = ""; return p; }));
     const title = document.title;
@@ -847,7 +923,7 @@
         r = await fetch(`${API}/docx`, {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${t}` },
-          body: JSON.stringify({ resume: fields, photo: cv.photo || "", theme }),
+          body: JSON.stringify({ resume: fields, photo: cv.photo || "", theme, layout }),
         });
       } catch {
         throw new Error("Couldn't reach the server. Check your connection and try again.");
@@ -910,6 +986,7 @@
     $("#rb-close").addEventListener("click", closePreview);
     $("#rb-download").addEventListener("click", download);
     $("#rb-download-word").addEventListener("click", downloadWord);
+    $("#rb-layout").addEventListener("change", (e) => setLayout(e.target.value));
     $("#rb-colours-btn").addEventListener("click", () => toggleColours());
     $("#rb-pass-close").addEventListener("click", closePass);
     $("#rb-pass").addEventListener("click", (e) => { if (e.target.id === "rb-pass") closePass(); });

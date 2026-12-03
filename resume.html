@@ -149,7 +149,7 @@
 
       <div class="rb-card rb-signin" id="rb-signin" hidden>
         <h2 style="justify-content:center">Log in to build your CV</h2>
-        <p class="rb-lead">The Resume Builder is free for everyone with an SCA account.</p>
+        <p class="rb-lead">Building and previewing your CV is free with an SCA account. Downloading it (PDF or Word) needs a CV pass: RWF 1,000 for 30 days.</p>
         <a href="login.html?next=resume.html" class="btn btn-primary">Log in or create an account</a>
       </div>
 
@@ -247,11 +247,23 @@
       <div><strong id="rb-preview-title">Preview</strong> <span class="rb-small" id="rb-preview-count"></span></div>
       <div class="rb-row">
         <button type="button" class="btn btn-ghost" id="rb-close">Back to editing</button>
+        <button type="button" class="btn btn-ghost" id="rb-download-word">Download Word</button>
         <button type="button" class="btn btn-primary" id="rb-download">Download PDF</button>
       </div>
+      <p class="rb-small" id="rb-word-status" role="status" style="width:100%;margin:0"></p>
+      <p class="rb-small" id="rb-pass-line" style="width:100%;margin:0"></p>
       <p class="rb-small" style="width:100%;margin:0">In the print window choose <strong>Save as PDF</strong> as the destination. On a phone, use Share → Print → Save as PDF.</p>
     </div>
     <div class="rb-preview-pages" id="rb-preview-pages"></div>
+    <!-- CV pass: shown when a download needs one -->
+    <div class="rb-pass" id="rb-pass" role="dialog" aria-modal="true" aria-labelledby="rb-pass-title" hidden>
+      <div class="rb-pass-card">
+        <button type="button" class="rb-pass-x" id="rb-pass-close" aria-label="Close">&times;</button>
+        <h2 id="rb-pass-title">Get a CV pass</h2>
+        <p class="rb-pass-price"><strong id="rb-pass-price">RWF 1,000</strong> · download your CV as PDF and Word as often as you like for <span id="rb-pass-days">30</span> days.</p>
+        <div id="rb-pass-body"></div>
+      </div>
+    </div>
   </div>
   <div class="rb-stage" id="rb-stage" aria-hidden="true"></div>
   <div id="rb-print"></div>

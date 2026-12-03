@@ -19,6 +19,7 @@
   "use strict";
 
   const API = "https://api.studentcompanionai.rw/api/career/resume";
+  const BILLING = "https://api.studentcompanionai.rw/api/career/billing";
   const STORE = "sca-resume-v1";
   const PAGE_W = 794;
 
@@ -545,6 +546,7 @@
     if (missing.length) { alert("Please add " + missing.join(", ") + " first."); return; }
     const overlay = $("#rb-preview");
     overlay.hidden = false;
+    loadPass();
     document.body.style.overflow = "hidden";
     const holder = $("#rb-preview-pages");
     holder.replaceChildren(el("p", { style: "color:#fff;text-align:center", text: "Laying out your CV…" }));
@@ -562,7 +564,113 @@
     $("#rb-preview").hidden = true;
     document.body.style.overflow = "";
   }
+  // ---------- CV pass (paid downloads) ----------
+  // Building and previewing are free; downloading needs a pass. The Word
+  // file is checked on the server; the PDF is printed by the browser, so the
+  // print copy is only laid out once the server says the pass is active.
+  let pass = null;
+  async function billing(path, body) {
+    const t = await token();
+    if (!t) throw new Error("Please log in again.");
+    let r;
+    try {
+      r = await fetch(`${BILLING}/${path}`, body
+        ? { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${t}` }, body: JSON.stringify(body) }
+        : { headers: { Authorization: `Bearer ${t}` } });
+    } catch {
+      throw new Error("Couldn't reach the server. Check your connection and try again.");
+    }
+    const data = await r.json().catch(() => ({}));
+    if (r.status === 404) return { active: true, paywall: false };   // not switched on yet
+    if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Something went wrong. Please try again.");
+    return data;
+  }
+  const dateText = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const rwf = (n) => `RWF ${Number(n || 0).toLocaleString("en-US")}`;
+
+  async function loadPass() {
+    try { pass = await billing("status"); } catch { pass = null; }
+    const line = $("#rb-pass-line");
+    if (!line) return pass;
+    line.replaceChildren();
+    if (pass && pass.paywall && pass.active && pass.paid_until) line.textContent = `CV pass active until ${dateText(pass.paid_until)}.`;
+    else if (pass && pass.pending) line.textContent = "We're checking your payment. Downloads switch on as soon as it's approved.";
+    return pass;
+  }
+
+  /** True if this student may download; otherwise opens the pass dialog. */
+  async function ensurePass() {
+    try { pass = await billing("status"); } catch (err) { showPass(err.message); return false; }
+    if (!pass.paywall || pass.active) return true;
+    showPass();
+    return false;
+  }
+
+  function showPass(error) {
+    const body = $("#rb-pass-body");
+    $("#rb-pass").hidden = false;
+    if (!pass) {
+      body.replaceChildren(el("p", { class: "rb-pass-msg is-error", text: error || "Couldn't load the payment details." }));
+      return;
+    }
+    $("#rb-pass-price").textContent = rwf(pass.price);
+    $("#rb-pass-days").textContent = pass.days;
+    if (pass.pending) {
+      body.replaceChildren(
+        el("div", { class: "rb-pass-box" },
+          el("p", { style: "margin:0 0 4px" }, el("strong", { text: "We're checking your payment" })),
+          el("p", { class: "rb-small", style: "margin:0" ,
+            text: `Transaction ID ${pass.pending.reference}, sent ${dateText(pass.pending.sent_at)}. We check payments by hand for now, usually within a few hours. Your CV stays saved here meanwhile.` })),
+        el("button", { type: "button", class: "btn btn-primary", text: "Check again", onclick: async () => {
+          if (await ensurePass()) { closePass(); loadPass(); }
+        } }),
+        el("p", { class: "rb-small", style: "margin:12px 0 0" , text: "Questions? info@studentcompanionai.rw" }));
+      return;
+    }
+    const to = pass.pay_to || {};
+    const msg = el("p", { class: "rb-pass-msg", role: "status" });
+    const phone = el("input", { type: "tel", id: "rb-pay-phone", autocomplete: "tel", inputmode: "tel", placeholder: "078 123 4567" });
+    const ref = el("input", { type: "text", id: "rb-pay-ref", autocomplete: "off", placeholder: "e.g. 12345678901" });
+    const send = el("button", { type: "submit", class: "btn btn-primary", text: "I've paid" });
+    const form = el("form", {},
+      el("div", { class: "rb-field" }, el("label", { for: "rb-pay-phone", text: "The MoMo number you paid from" }), phone),
+      el("div", { class: "rb-field" }, el("label", { for: "rb-pay-ref", text: "Transaction ID (from the MoMo SMS)" }), ref),
+      send, msg);
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      send.disabled = true;
+      msg.className = "rb-pass-msg";
+      msg.textContent = "Sending…";
+      try {
+        pass = await billing("claim", { phone: phone.value, reference: ref.value });
+        showPass();
+        loadPass();
+      } catch (err) {
+        msg.className = "rb-pass-msg is-error";
+        msg.textContent = err.message;
+        send.disabled = false;
+      }
+    });
+    body.replaceChildren(
+      pass.last_rejected
+        ? el("p", { class: "rb-pass-msg is-error",
+            text: `We couldn't confirm payment ${pass.last_rejected.reference}${pass.last_rejected.note ? `: ${pass.last_rejected.note}` : ""}. Check the SMS and try again.` })
+        : "",
+      el("ol", { class: "rb-pass-steps" },
+        el("li", {},
+          `Send ${rwf(pass.price)} by Mobile Money to `, el("strong", { text: to.number || "" }),
+          to.name ? ` (${to.name}).` : ".",
+          el("br"), el("span", { class: "rb-small", text: "MTN MoMo: dial " }),
+          el("span", { class: "rb-pass-code", text: to.ussd || "" }),
+          el("br"), el("span", { class: "rb-small", text: "Or use Send Money in the MoMo app. Check the name before you confirm." })),
+        el("li", { text: "Enter the number you paid from and the transaction ID from the confirmation SMS." }),
+        el("li", { text: "We check it and switch on downloads, usually within a few hours." })),
+      form);
+  }
+  function closePass() { $("#rb-pass").hidden = true; }
+
   async function download() {
+    if (!(await ensurePass())) return;
     const pages = await buildPages();
     const print = $("#rb-print");
     print.replaceChildren(...pages.map((p) => { p.style.transform = ""; return p; }));
@@ -571,6 +679,50 @@
     const restore = () => { document.title = title; print.replaceChildren(); window.removeEventListener("afterprint", restore); };
     window.addEventListener("afterprint", restore);
     setTimeout(() => window.print(), 50);
+  }
+
+  // The same CV as an editable Word file, built by the backend in the
+  // template's look. Only the CV fields and the (already small) photo are
+  // sent; logos stay in the browser.
+  async function downloadWord() {
+    const btn = $("#rb-download-word");
+    const say = (t) => { $("#rb-word-status").textContent = t; };
+    const t = await token();
+    if (!t) return say("Please log in again.");
+    if (!(await ensurePass())) return;
+    btn.disabled = true;
+    say("Making your Word file…");
+    try {
+      const fields = JSON.parse(JSON.stringify(cv, (k, v) => (k === "photo" || k === "logo" ? undefined : v)));
+      let r;
+      try {
+        r = await fetch(`${API}/docx`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${t}` },
+          body: JSON.stringify({ resume: fields, photo: cv.photo || "" }),
+        });
+      } catch {
+        throw new Error("Couldn't reach the server. Check your connection and try again.");
+      }
+      if (r.status === 404) throw new Error("Word download isn't available yet. Use Download PDF for now.");
+      if (r.status === 402) { say(""); await loadPass(); showPass(); return; }
+      if (!r.ok) {
+        const data = await r.json().catch(() => ({}));
+        throw new Error(typeof data.detail === "string" ? data.detail : "Couldn't make the Word file. Please try again.");
+      }
+      const blob = await r.blob();
+      const url = URL.createObjectURL(blob);
+      const a = el("a", { href: url, download: `${(cv.name || "").replace(/[^\w \-]+/g, "").trim() || "My"} - CV.docx` });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      say("Downloaded. Open it in Word or Google Docs to edit; the layout may differ slightly from the PDF.");
+    } catch (err) {
+      say(err.message);
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   // ---------- Start ----------
@@ -604,6 +756,11 @@
     $("#rb-preview-btn-2").addEventListener("click", openPreview);
     $("#rb-close").addEventListener("click", closePreview);
     $("#rb-download").addEventListener("click", download);
+    $("#rb-download-word").addEventListener("click", downloadWord);
+    $("#rb-pass-close").addEventListener("click", closePass);
+    $("#rb-pass").addEventListener("click", (e) => { if (e.target.id === "rb-pass") closePass(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#rb-pass").hidden) closePass(); });
+    loadPass();
     $("#rb-reset").addEventListener("click", () => {
       if (!confirm("Start over? This clears everything you've entered on this device.")) return;
       cv = empty();

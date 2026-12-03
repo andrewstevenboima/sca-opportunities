@@ -3191,3 +3191,20 @@ em { font-style: italic; color: var(--gold); }
    gives it. Without this, .nav-badge (display: inline-flex) kept showing
    a "0" next to Community and on the bell when nothing was unread. */
 [hidden] { display: none !important; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 768px) {
+  /* The "scroll" mouse is a desktop cue; on phones it sat on top of the text. */
+  .scroll-indicator { display: none !important; }
+}
+@media (max-width: 600px) {
+  /* The Student Companion chat bubble: smaller, and room left under the page
+     so it never hides the last button or the footer. */
+  .scw-btn { width: 48px !important; height: 48px !important; bottom: 14px !important; right: 14px !important; }
+  .scw-btn svg { width: 22px !important; height: 22px !important; }
+  body { padding-bottom: 72px; }
+  /* 16px stops iPhones zooming in when a field is tapped. */
+  input:not([type=checkbox]):not([type=radio]), select, textarea { font-size: 16px !important; }
+}
+/* Full-screen views (CV preview, payment box) hide the chat bubble. */
+body.no-chat-bubble .scw-btn, body.no-chat-bubble .scw-panel { display: none !important; }

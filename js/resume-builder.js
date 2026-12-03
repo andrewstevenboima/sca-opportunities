@@ -546,6 +546,7 @@
     if (missing.length) { alert("Please add " + missing.join(", ") + " first."); return; }
     const overlay = $("#rb-preview");
     overlay.hidden = false;
+    document.body.classList.add("no-chat-bubble");
     loadPass();
     document.body.style.overflow = "hidden";
     const holder = $("#rb-preview-pages");
@@ -562,6 +563,7 @@
   }
   function closePreview() {
     $("#rb-preview").hidden = true;
+    document.body.classList.remove("no-chat-bubble");
     document.body.style.overflow = "";
   }
   // ---------- CV pass (paid downloads) ----------
@@ -661,8 +663,10 @@
           `Send ${rwf(pass.price)} by Mobile Money to `, el("strong", { text: to.number || "" }),
           to.name ? ` (${to.name}).` : ".",
           el("br"), el("span", { class: "rb-small", text: "MTN MoMo: dial " }),
-          el("span", { class: "rb-pass-code", text: to.ussd || "" }),
-          el("br"), el("span", { class: "rb-small", text: "Or use Send Money in the MoMo app. Check the name before you confirm." })),
+          el("a", { class: "rb-pass-dial", href: `tel:${(to.ussd || "").replace(/#/g, "%23")}` },
+            el("span", { class: "rb-pass-code", text: to.ussd || "" }),
+            el("span", { class: "rb-pass-dial-hint", text: "Tap to dial" })),
+          el("span", { class: "rb-small", text: "Or use Send Money in the MoMo app. Check the name before you confirm." })),
         el("li", { text: "Enter the number you paid from and the transaction ID from the confirmation SMS." }),
         el("li", { text: "We check it and switch on downloads, usually within a few hours." })),
       form);

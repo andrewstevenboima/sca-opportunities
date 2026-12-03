@@ -595,7 +595,6 @@
     line.replaceChildren();
     if (pass && pass.paywall && pass.active && pass.paid_until) line.textContent = `CV pass active until ${dateText(pass.paid_until)}.`;
     else if (pass && pass.pending) line.textContent = "We're checking your payment. Downloads switch on as soon as it's approved.";
-    if (pass && pass.is_admin) line.append(" ", el("a", { href: "payments.html", text: "Payments to approve →" }));
     return pass;
   }
 

@@ -77,7 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // site, by name, is accepted.
   function afterLogin() {
     const next = new URLSearchParams(window.location.search).get("next") || "";
-    window.location.href = /^[a-z][a-z0-9-]*\.html$/.test(next) ? next : "account.html";
+    window.location.href = /^[a-z][a-z0-9-]*\.html(\?download=1)?$/.test(next) ? next : "account.html";
   }
 
   async function finishLogin() {

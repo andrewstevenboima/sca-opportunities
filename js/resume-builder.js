@@ -636,7 +636,7 @@
     if (!panel || panel.childElementCount) return;
     const grid = el("div", { class: "rb-theme-grid", role: "group", "aria-label": "Ready-made colours" },
       THEMES.map((t) => el("button", { type: "button", class: "rb-theme", "data-theme": t.id, "aria-pressed": "false",
-        onclick: () => setTheme(t.id) }, thumb(t), el("span", { text: t.label }))));
+        onclick: () => { setTheme(t.id); toggleColours(false); $("#rb-colours-btn").focus(); } }, thumb(t), el("span", { text: t.label }))));
     const current = themeFor(theme);
     const main = el("input", { type: "color", id: "rb-own-main", value: "#" + (theme.startsWith("custom:") ? theme.slice(8, 14) : current.head) });
     const accent = el("input", { type: "color", id: "rb-own-accent", value: "#" + (theme.startsWith("custom:") ? theme.slice(16, 22) : current.accent) });
@@ -664,7 +664,23 @@
     if (open) renderColours();
     panel.hidden = !open;
     btn.setAttribute("aria-expanded", String(open));
+    if (open) (panel.querySelector('.rb-theme[aria-pressed="true"]') || panel.querySelector(".rb-theme")).focus();
   }
+
+  // Close the colours dropdown on a click outside it, or Esc (before Esc
+  // closes the whole preview).
+  document.addEventListener("click", (e) => {
+    const panel = $("#rb-colours");
+    if (panel && !panel.hidden && !e.target.closest(".rb-colours-wrap")) toggleColours(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    const panel = $("#rb-colours");
+    if (e.key === "Escape" && panel && !panel.hidden) {
+      e.stopImmediatePropagation();
+      toggleColours(false);
+      $("#rb-colours-btn").focus();
+    }
+  }, true);
 
   async function openPreview() {
     const missing = problems();
@@ -674,6 +690,7 @@
     document.body.classList.add("no-chat-bubble");
     loadPass();
     applyTheme();
+    toggleColours(false);
     document.body.style.overflow = "hidden";
     const holder = $("#rb-preview-pages");
     holder.replaceChildren(el("p", { style: "color:#fff;text-align:center", text: "Laying out your CV…" }));

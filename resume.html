@@ -250,14 +250,16 @@
         <button type="button" class="btn btn-ghost" id="rb-download-word">Download Word</button>
         <button type="button" class="btn btn-primary" id="rb-download">Download PDF</button>
       </div>
-      <button type="button" class="rb-colours-btn" id="rb-colours-btn" aria-expanded="false" aria-controls="rb-colours">
-        <i></i><span>Colours: <b>Classic</b></span><span class="rb-colours-caret" aria-hidden="true">▾</span>
-      </button>
+      <div class="rb-colours-wrap">
+        <button type="button" class="rb-colours-btn" id="rb-colours-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="rb-colours">
+          <i></i><span>Colours: <b>Classic</b></span><span class="rb-colours-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="rb-colours" id="rb-colours" role="dialog" aria-label="CV colours" hidden></div>
+      </div>
       <p class="rb-small" id="rb-word-status" role="status" style="width:100%;margin:0"></p>
       <p class="rb-small" id="rb-pass-line" style="width:100%;margin:0"></p>
       <p class="rb-small" style="width:100%;margin:0">In the print window choose <strong>Save as PDF</strong> as the destination. On a phone, use Share → Print → Save as PDF.</p>
     </div>
-    <div class="rb-colours" id="rb-colours" hidden></div>
     <div class="rb-preview-pages" id="rb-preview-pages"></div>
     <!-- CV pass: shown when a download needs one -->
     <div class="rb-pass" id="rb-pass" role="dialog" aria-modal="true" aria-labelledby="rb-pass-title" hidden>

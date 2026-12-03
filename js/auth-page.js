@@ -11,6 +11,35 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!tabLogin) return; // not on login.html
 
+  // Show / hide password: a button inside each password box. The box goes
+  // back to hidden when the form is sent, so the browser can offer to save
+  // the password and nobody sees it on screen afterwards.
+  const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.7 10.7 0 0112 5c6.4 0 10 7 10 7a17.6 17.6 0 01-3.2 4.2M6.6 6.6A17.4 17.4 0 002 12s3.6 7 10 7a10.4 10.4 0 005.4-1.6M9.9 9.9a3 3 0 004.2 4.2"/></svg>';
+  document.querySelectorAll('.auth-field input[type="password"]').forEach((input) => {
+    const wrap = document.createElement("div");
+    wrap.className = "auth-pw";
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "auth-pw-toggle";
+    btn.setAttribute("aria-controls", input.id);
+    const set = (show) => {
+      input.type = show ? "text" : "password";
+      btn.setAttribute("aria-pressed", String(show));
+      btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      btn.innerHTML = (show ? EYE_OFF : EYE) + `<span>${show ? "Hide" : "Show"}</span>`;
+    };
+    set(false);
+    btn.addEventListener("click", () => {
+      set(input.type === "password");
+      input.focus();
+    });
+    wrap.appendChild(btn);
+    if (input.form) input.form.addEventListener("submit", () => set(false), true);
+  });
+
   function showError(msg) {
     errorBox.textContent = msg;
     errorBox.classList.add("is-visible");

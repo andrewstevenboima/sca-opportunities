@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30T01:58:19Z",
+  "updated": "2026-12-04T10:17:39Z",
   "note": "Copied automatically from the SCA Opportunities Google Sheet every hour.",
   "opportunities": [
     {
@@ -1083,6 +1083,25 @@
       "source": "Heidelberg Laureate Forum (official FAQ)",
       "status": "live",
       "date_posted": "2026-11-29",
+      "raw_jd": ""
+    },
+    {
+      "id": "SCA-2026-163",
+      "category": "Scholarships",
+      "title": "Mastercard Foundation Scholars Program at Sciences Po (Fully Funded Two-Year Master's, 2027 Intake)",
+      "organization": "Sciences Po and Mastercard Foundation",
+      "location": "Paris, France",
+      "remote": "No",
+      "deadline": "2026-12-14",
+      "eligibility_year": "Final Year, Recent Grad",
+      "eligibility_nationality": "African citizens only (dual citizenship with a non-African country is not eligible)",
+      "field": "Two-year Master's programmes (Public Affairs, International Affairs and other schools)",
+      "tags": "scholarship,masters,france,sciences po,mastercard foundation,fully funded,africa,leadership",
+      "description": "Covers the full financial needs of selected Scholars for two years of Master's study at Sciences Po (the page does not itemise tuition, living costs or travel). WHO CAN APPLY: African citizen; holds or is completing a Bachelor's from a listed partner university (or completed a recognised bridge or mentoring programme, or holds UNHCR refugee status); under 35 on 1 September of the application year; no Master's held or in progress; first-time applicant to the programme; never studied at or graduated from a French higher education institution; meets Sciences Po's minimum academic results for your home university (check the table before applying). Selection looks at barriers to education and leadership potential. HOW TO APPLY: 1) check the minimum academic requirements table; if you do not meet it, do not apply. 2) Submit an eligibility verification request on the Mastercard Foundation Scholars Program platform (apply.semantikmatch.com). 3) At the same time, create a Master's application on the Sciences Po admissions platform. 4) If found eligible, you get an email from the Admissions Office with a short deadline to finish your Master's application. 5) Shortlisted applicants have a Zoom interview of about 25 minutes; results come in April 2027. ⚠️ Deadline: 14 Dec 2026 for an admission decision by 1 Apr 2027 (the 23 Nov round has closed). Steps 2 and 3 must be done together: without the Sciences Po application you lose the application fee waiver later, even if selected. Only two-year Master's programmes qualify; one-year Masters, dual degrees, the Master of Journalism and the Joint Master Journalism and International Affairs are excluded. The offer is valid only for the year issued, and deferring by a year forfeits eligibility. Admission does not guarantee a scholarship.",
+      "apply_link": "https://www.sciencespo.fr/students/en/fees-funding/bursaries-financial-aid/mastercard-foundation-scholarships/graduate-study/",
+      "source": "Sciences Po (official)",
+      "status": "live",
+      "date_posted": "2026-12-04",
       "raw_jd": ""
     }
   ]

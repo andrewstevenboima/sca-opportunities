@@ -66,6 +66,15 @@
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // Bold, italic and underline in the student's own text: **bold**,
+  // *italic*, __underline__ (the markers the B / I / U buttons insert).
+  // Escaped first, so only these three tags can ever come out.
+  const rich = (s) => esc(s)
+    .replace(/\*\*\*(?=\S)([\s\S]*?\S)\*\*\*/g, "<strong><em>$1</em></strong>")
+    .replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g, "<strong>$1</strong>")
+    .replace(/__(?=\S)([\s\S]*?\S)__/g, "<u>$1</u>")
+    .replace(/(^|[^*\w])\*(?=[^\s*])([^*]*?[^\s*])\*(?![\w*])/g, "$1<em>$2</em>");
+  const plain = (s) => String(s ?? "").replace(/\*\*|__/g, "").replace(/(^|[^*\w])\*(?=[^\s*])([^*]*?[^\s*])\*(?![\w*])/g, "$1$2");
   const el = (tag, attrs = {}, ...kids) => {
     const n = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
@@ -287,8 +296,33 @@
     input.addEventListener("input", () => { onInput(input.value); save(); if (opts.onChange) opts.onChange(); });
     const id = "f" + Math.random().toString(36).slice(2, 9);
     input.id = id;
-    return el("div", { class: "rb-field" + (opts.wide ? " rb-wide" : "") }, el("label", { for: id, text: label }), input);
+    const lab = el("label", { for: id, text: label });
+    if (opts.rich) input.dataset.rich = "1";
+    return el("div", { class: "rb-field" + (opts.wide ? " rb-wide" : "") },
+      opts.rich ? el("div", { class: "rb-label-row" }, lab, formatBar(() => input)) : lab, input);
   }
+
+  // ---------- Bold, italic, underline ----------
+  const FORMATS = [["**", "B", "Bold (Ctrl+B)", "font-weight:700"], ["*", "I", "Italic (Ctrl+I)", "font-style:italic"],
+    ["__", "U", "Underline (Ctrl+U)", "text-decoration:underline"]];
+  /** B / I / U buttons for the text box getTarget() returns. */
+  function formatBar(getTarget) {
+    return el("div", { class: "rb-fmt", role: "toolbar", "aria-label": "Text formatting" },
+      FORMATS.map(([marker, label, title, style]) => {
+        const b = el("button", { type: "button", class: "rb-fmt-btn", title, "aria-label": title.replace(/ \(.*/, ""), style, text: label });
+        b.addEventListener("mousedown", (e) => e.preventDefault());  // keep the selection in the text box
+        b.addEventListener("click", () => { const t = getTarget(); if (t) wrapSelection(t, marker); });
+        return b;
+      }));
+  }
+  document.addEventListener("keydown", (e) => {
+    const t = e.target;
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || !t || !t.dataset || !t.dataset.rich) return;
+    const marker = { b: "**", i: "*", u: "__" }[e.key.toLowerCase()];
+    if (!marker) return;
+    e.preventDefault();
+    wrapSelection(t, marker);
+  });
 
   function improveButton(kind, getText, setText, context, after) {
     const btn = el("button", { type: "button", class: "rb-improve", text: "✨ Improve" });
@@ -320,7 +354,7 @@
   function itemTitle(s, item, i) {
     const f = s.fields[0][0];
     const second = s.fields[1] ? item[s.fields[1][0]] : "";
-    return [item[f], second].filter(Boolean).join(" · ") || `${s.noun[0].toUpperCase()}${s.noun.slice(1)} ${i + 1}`;
+    return [plain(item[f]), plain(second)].filter(Boolean).join(" · ") || `${s.noun[0].toUpperCase()}${s.noun.slice(1)} ${i + 1}`;
   }
 
   function renderList(s) {
@@ -339,16 +373,20 @@
           if (confirm(`Remove this ${s.noun}?`)) { list.splice(i, 1); save(); renderForm(); } } }))));
       const grid = el("div", { class: "rb-grid" });
       for (const [k, label, wide, kind] of s.fields) {
-        grid.append(field(label, item[k], (v) => { item[k] = v; }, { wide: wide === "wide", textarea: kind === "textarea",
+        grid.append(field(label, item[k], (v) => { item[k] = v; }, { wide: wide === "wide", textarea: kind === "textarea", rich: kind === "textarea",
           onChange: () => { title.textContent = itemTitle(s, item, i); } }));
       }
       if (s.logo) grid.append(imageField("Logo (optional)", item.logo, (v) => { item.logo = v; }));
       box.append(grid);
       if (s.bullets) {
         item.bullets = item.bullets || [];
-        const bl = el("div", { class: "rb-field rb-wide", style: "margin-top:10px" }, el("label", { text: "What you did (one point per line)" }));
+        let lastPoint = null;
+        const bl = el("div", { class: "rb-field rb-wide", style: "margin-top:10px" },
+          el("div", { class: "rb-label-row" }, el("label", { text: "What you did (one point per line)" }),
+            formatBar(() => lastPoint || bl.querySelector("input[data-rich]"))));
         item.bullets.forEach((b, bi) => {
-          const input = el("input", { type: "text", "aria-label": `Point ${bi + 1}` });
+          const input = el("input", { type: "text", "aria-label": `Point ${bi + 1}`, "data-rich": "1" });
+          input.addEventListener("focus", () => { lastPoint = input; });
           input.value = b;
           input.addEventListener("input", () => { item.bullets[bi] = input.value; save(); });
           const row = el("div", { class: "rb-bullet" }, input,
@@ -399,10 +437,12 @@
         field("Website (optional)", c.website, (v) => { c.website = v; }),
         field("LinkedIn (optional)", c.linkedin, (v) => { c.linkedin = v; })));
 
-    const summaryField = field("Profile: 2-4 sentences about you", cv.summary, (v) => { cv.summary = v; }, { wide: true, textarea: true, rows: 5 });
+    const summaryField = field("Profile: 2-4 sentences about you", cv.summary, (v) => { cv.summary = v; }, { wide: true, textarea: true, rows: 5, rich: true });
     summaryField.append(improveButton("summary", () => cv.summary, (v) => { cv.summary = v; }, () => cv.headline,
       (b) => summaryField.append(b)));
-    const profile = el("details", { class: "rb-section", open: true }, el("summary", {}, "Profile"), summaryField);
+    const profile = el("details", { class: "rb-section", open: true }, el("summary", {}, "Profile"),
+      el("p", { class: "rb-small", text: "Tip: select some words and press B, I or U (or Ctrl+B, Ctrl+I, Ctrl+U) to make them bold, italic or underlined. Choose the font and text size in Preview." }),
+      summaryField);
 
     form.replaceChildren(about, contact, profile, ...SECTIONS.map(renderList));
     form.querySelectorAll("details").forEach((d, i) => { if (openState[i] !== undefined) d.open = openState[i]; });
@@ -452,7 +492,7 @@
       <div class="cv-e-meta">${dot(e.details, range(e.start, e.end), e.location)}</div></div></div>`);
     list("Honours & Awards", cv.awards, (a) => `<div class="cv-entry">${logo(a.logo, a.issuer || a.title)}<div>
       <div class="cv-e-title">${esc(a.title)}</div><div class="cv-e-meta">${dot(a.issuer, a.date)}</div></div></div>`);
-    list("Recommendations", cv.recommendations, (r) => `<div class="cv-quote"><q>${esc(r.quote)}</q>
+    list("Recommendations", cv.recommendations, (r) => `<div class="cv-quote"><q>${rich(r.quote)}</q>
       <b>${esc(r.name)}</b><span>${esc(r.role)}</span></div>`);
     list("Certifications", cv.certifications, (x) => `<div class="cv-entry">${logo(x.logo, x.issuer || x.name)}<div>
       <div class="cv-e-title">${esc(x.name)}</div><div class="cv-e-meta">${dot(x.issuer, x.year)}</div></div></div>`);
@@ -474,7 +514,7 @@
     const u = [];
     if (cv.summary || cv.highlights.length) {
       u.push({ sec: "Profile", head: true });
-      if (cv.summary) u.push({ sec: "Profile", html: `<p class="cv-summary">${esc(cv.summary)}</p>` });
+      if (cv.summary) u.push({ sec: "Profile", html: `<p class="cv-summary">${rich(cv.summary)}</p>` });
       const stats = cv.highlights.filter((h) => h.value || h.label);
       if (stats.length && simple()) u.push({ sec: "Profile", html: `<ul class="cv-bullets">${stats
         .map((h) => `<li><b>${esc(h.value)}</b> ${esc(h.label)}</li>`).join("")}</ul>` });
@@ -490,21 +530,21 @@
     list("Experience", cv.experience, (e) => `<div class="cv-entry">${logo(e.logo, e.org)}<div style="flex:1;min-width:0">
       <div class="cv-e-title">${esc(e.title)}</div><div class="cv-e-org">${esc(e.org)}</div>
       <div class="cv-e-dates">${dot(range(e.start, e.end), e.location)}</div>
-      ${(e.bullets || []).filter(Boolean).length ? `<ul class="cv-bullets">${e.bullets.filter(Boolean).map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}
+      ${(e.bullets || []).filter(Boolean).length ? `<ul class="cv-bullets">${e.bullets.filter(Boolean).map((b) => `<li>${rich(b)}</li>`).join("")}</ul>` : ""}
       </div></div>`);
     list("Research", cv.research, (r) => `<div class="cv-entry">${logo(r.logo, r.org)}<div>
       <div class="cv-e-title">${esc(r.title)}</div><div class="cv-e-org">${dot(r.org, r.year)}</div>
-      ${r.description ? `<p class="cv-e-text">${esc(r.description)}</p>` : ""}</div></div>`);
+      ${r.description ? `<p class="cv-e-text">${rich(r.description)}</p>` : ""}</div></div>`);
     list("Leadership & Volunteering", cv.leadership, (l) => `<div class="cv-entry">${logo(l.logo, l.org)}<div>
       <div class="cv-e-title">${esc(l.role)}</div><div class="cv-e-org">${esc(l.org)}</div>
       <div class="cv-e-dates">${esc(range(l.start, l.end))}</div>
-      ${l.description ? `<p class="cv-e-text">${esc(l.description)}</p>` : ""}</div></div>`);
+      ${l.description ? `<p class="cv-e-text">${rich(l.description)}</p>` : ""}</div></div>`);
     if (cv.projects.length) {
       u.push({ sec: "Projects", head: true });
       for (let i = 0; i < cv.projects.length; i += 2) {
         u.push({ sec: "Projects", html: `<div class="cv-projects" style="margin-bottom:12px">${cv.projects.slice(i, i + 2).map((p) => `
           <div class="cv-project"><b>${esc(p.name)}</b><span class="cv-e-meta">${dot(p.role, p.period)}</span>
-          ${p.description ? `<p>${esc(p.description)}</p>` : ""}
+          ${p.description ? `<p>${rich(p.description)}</p>` : ""}
           ${p.link ? `<a href="${esc(href(p.link))}">${esc(cleanUrl(p.link))}</a>` : ""}</div>`).join("")}</div>` });
       }
     }
@@ -570,6 +610,8 @@
       await Promise.all([
         document.fonts.load('700 34px "CV Serif"'), document.fonts.load('400 13px "CV Sans"'),
         document.fonts.load('600 13px "CV Sans"'), document.fonts.load('700 13px "CV Sans"'),
+        document.fonts.load(`400 13px ${fontFor().body}`), document.fonts.load(`700 13px ${fontFor().body}`),
+        document.fonts.load(`700 34px ${fontFor().display}`),
       ]).catch(() => {});
     }
     const stage = $("#rb-stage");
@@ -667,6 +709,49 @@
   let theme = "classic";
   try { theme = themeFor(localStorage.getItem(THEME_KEY)).id; } catch { /* ignore */ }
 
+  // ---------- Font and text size ----------
+  // [id, label, body text, name and headings]
+  const FONTS = [
+    ["standard", "Standard", '"CV Sans", Arial, sans-serif', '"CV Serif", Georgia, serif'],
+    ["modern", "Modern", "Inter, Arial, sans-serif", "Inter, Arial, sans-serif"],
+    ["elegant", "Elegant", "Inter, Arial, sans-serif", "Fraunces, Georgia, serif"],
+    ["georgia", "Georgia", 'Georgia, "Times New Roman", serif', 'Georgia, "Times New Roman", serif'],
+    ["times", "Times New Roman", '"Times New Roman", Times, serif', '"Times New Roman", Times, serif'],
+    ["arial", "Arial", "Arial, Helvetica, sans-serif", "Arial, Helvetica, sans-serif"],
+  ].map(([id, label, body, display]) => ({ id, label, body, display }));
+  const SIZES = [["xs", "Smaller", 0.9], ["s", "Small", 0.95], ["m", "Normal", 1], ["l", "Large", 1.05], ["xl", "Larger", 1.1]]
+    .map(([id, label, scale]) => ({ id, label, scale }));
+  const FONT_KEY = "sca-resume-font";
+  const SIZE_KEY = "sca-resume-size";
+  let font = "standard";
+  let size = "m";
+  try {
+    const f = localStorage.getItem(FONT_KEY); if (FONTS.some((x) => x.id === f)) font = f;
+    const z = localStorage.getItem(SIZE_KEY); if (SIZES.some((x) => x.id === z)) size = z;
+  } catch { /* ignore */ }
+  const fontFor = () => FONTS.find((x) => x.id === font) || FONTS[0];
+  const sizeFor = () => SIZES.find((x) => x.id === size) || SIZES[2];
+
+  async function setFont(value) {
+    font = FONTS.some((x) => x.id === value) ? value : "standard";
+    try { localStorage.setItem(FONT_KEY, font); } catch { /* ignore */ }
+    applyTheme();
+    if (!$("#rb-preview").hidden) await renderPreview();   // the pages re-flow
+  }
+  async function setSize(value) {
+    size = SIZES.some((x) => x.id === value) ? value : "m";
+    try { localStorage.setItem(SIZE_KEY, size); } catch { /* ignore */ }
+    applyTheme();
+    if (!$("#rb-preview").hidden) await renderPreview();
+  }
+  function renderTextControls() {
+    const f = $("#rb-font"), z = $("#rb-size");
+    if (f && !f.options.length) FONTS.forEach((x) => f.append(el("option", { value: x.id, text: x.label, style: `font-family:${x.display}` })));
+    if (z && !z.options.length) SIZES.forEach((x) => z.append(el("option", { value: x.id, text: x.label })));
+    if (f) f.value = font;
+    if (z) z.value = size;
+  }
+
   const LAYOUT_KEY = "sca-resume-layout";
   let layout = "designed";
   try { if (localStorage.getItem(LAYOUT_KEY) === "simple") layout = "simple"; } catch { /* ignore */ }
@@ -688,8 +773,11 @@
     const t = themeFor(theme);
     let style = $("#rb-theme-style");
     if (!style) { style = el("style", { id: "rb-theme-style" }); document.head.append(style); }
+    const f = fontFor();
     style.textContent = `.cv-page{--cv-navy:#${t.head};--cv-navy-text:#${t.org};--cv-red:#${t.accent};` +
-      `--cv-rose:#${t.hi};--cv-side:#${t.side};--cv-head-soft:#${t.soft}}`;
+      `--cv-rose:#${t.hi};--cv-side:#${t.side};--cv-head-soft:#${t.soft};font-family:${f.body}}` +
+      `.cv-page .cv-name,.cv-page .cv-s-name,.cv-page .cv-serif{font-family:${f.display}}` +
+      `.cv-page .cv-col{zoom:${sizeFor().scale}}`;
     document.querySelectorAll(".rb-theme").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.theme === theme)));
     const own = theme.startsWith("custom:");
     const btn = $("#rb-colours-btn");
@@ -779,6 +867,7 @@
   async function renderPreview() {
     const select = $("#rb-layout");
     if (select) select.value = layout;
+    renderTextControls();
     const holder = $("#rb-preview-pages");
     holder.replaceChildren(el("p", { style: "color:#fff;text-align:center", text: "Laying out your CV…" }));
     const pages = await buildPages();
@@ -997,6 +1086,8 @@
     $("#rb-close").addEventListener("click", closePreview);
     $("#rb-download").addEventListener("click", download);
     $("#rb-layout").addEventListener("change", (e) => setLayout(e.target.value));
+    $("#rb-font").addEventListener("change", (e) => setFont(e.target.value));
+    $("#rb-size").addEventListener("change", (e) => setSize(e.target.value));
     $("#rb-colours-btn").addEventListener("click", () => toggleColours());
     $("#rb-pass-close").addEventListener("click", closePass);
     $("#rb-pass").addEventListener("click", (e) => { if (e.target.id === "rb-pass") closePass(); });
@@ -1029,6 +1120,6 @@
   }
 
   // For tests: the layout and data helpers.
-  window.ResumeBuilder = { buildPages, normalise, get cv() { return cv; }, set cv(v) { cv = normalise(v); } };
+  window.ResumeBuilder = { buildPages, normalise, rich, plain, setFont, setSize, get cv() { return cv; }, set cv(v) { cv = normalise(v); } };
   document.addEventListener("DOMContentLoaded", start);
 })();

@@ -387,3 +387,14 @@
   .rb-pass form .btn { width: 100%; min-height: 48px; }
   .rb-pass .rb-field input { font-size: 16px; } /* stops iPhone zooming in */
 }
+
+/* Bold / italic / underline buttons on the CV's text boxes */
+.rb-label-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin: 0 0 4px; }
+.rb-label-row label { margin: 0; }
+.rb-fmt { display: inline-flex; gap: 4px; }
+.rb-fmt-btn { width: 30px; height: 28px; border: 1px solid var(--line, #DDD8CF); border-radius: 6px; background: #fff;
+  color: var(--ink-soft); font: inherit; font-size: .9rem; cursor: pointer; line-height: 1; }
+.rb-fmt-btn:hover, .rb-fmt-btn:focus-visible { border-color: var(--navy); color: var(--navy); }
+.cv-page strong { font-weight: 700; color: inherit; }
+.cv-page em { font-style: italic; }
+.cv-page u { text-decoration: underline; text-underline-offset: 2px; }

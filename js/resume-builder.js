@@ -351,6 +351,32 @@
     return btn;
   }
 
+
+  // Each form section: a card with a bold, numbered title and one line on what goes in it.
+  const SECTION_INFO = {
+    about: "Your name, the title you want employers to see, and a photo.",
+    contact: "How employers reach you.",
+    profile: "A short summary at the top of your CV.",
+    highlights: "Numbers that show your impact at a glance.",
+    experience: "Jobs, internships and fellowships, most recent first.",
+    education: "Degrees, diplomas and programmes.",
+    research: "Research you led or took part in.",
+    leadership: "Clubs, student leadership and volunteering.",
+    projects: "Things you built, organised or delivered.",
+    awards: "Scholarships, prizes and recognition.",
+    certifications: "Courses and certificates you completed.",
+    recommendations: "Short quotes from people you worked with.",
+    skills: "Tools and abilities, grouped.",
+    languages: "Languages you speak and how well.",
+  };
+  function sectionHead(key, label, count) {
+    return el("summary", {},
+      el("span", { class: "rb-sec-title" },
+        el("strong", { class: "rb-sec-name", text: label }),
+        count ? el("span", { class: "rb-count", text: String(count) }) : "",
+        SECTION_INFO[key] ? el("span", { class: "rb-sec-info", text: SECTION_INFO[key] }) : ""));
+  }
+
   function itemTitle(s, item, i) {
     const f = s.fields[0][0];
     const second = s.fields[1] ? item[s.fields[1][0]] : "";
@@ -360,7 +386,7 @@
   function renderList(s) {
     const list = cv[s.key];
     const details = el("details", { class: "rb-section", open: list.length ? true : false },
-      el("summary", {}, el("span", {}, s.label, el("span", { class: "rb-count", text: list.length ? `(${list.length})` : "" }))));
+      sectionHead(s.key, s.label, list.length));
     if (s.hint) details.append(el("p", { class: "rb-small", text: s.hint }));
     list.forEach((item, i) => {
       const box = el("div", { class: "rb-item" });
@@ -417,7 +443,7 @@
     const form = $("#rb-form");
     const openState = fresh ? [] : Array.from(form.querySelectorAll("details")).map((d) => d.open);
     const c = cv.contact;
-    const about = el("details", { class: "rb-section", open: true }, el("summary", {}, "About you"));
+    const about = el("details", { class: "rb-section", open: true }, sectionHead("about", "About you"));
     const headlineBox = field("Headline (e.g. Software Engineering Student · Data Enthusiast)", cv.headline,
       (v) => { cv.headline = v; }, { wide: true });
     headlineBox.append(improveButton("headline", () => cv.headline, (v) => { cv.headline = v; }, () => "", (b) => headlineBox.append(b)));
@@ -428,7 +454,7 @@
       imageField("Photo (optional)", cv.photo, (v) => { cv.photo = v; }, true));
     about.append(grid);
 
-    const contact = el("details", { class: "rb-section", open: true }, el("summary", {}, "Contact"),
+    const contact = el("details", { class: "rb-section", open: true }, sectionHead("contact", "Contact"),
       el("div", { class: "rb-grid" },
         field("Email", c.email, (v) => { c.email = v; }, { type: "email", autocomplete: "email" }),
         field("Location (City, Country)", c.location, (v) => { c.location = v; }),
@@ -440,7 +466,7 @@
     const summaryField = field("Profile: 2-4 sentences about you", cv.summary, (v) => { cv.summary = v; }, { wide: true, textarea: true, rows: 5, rich: true });
     summaryField.append(improveButton("summary", () => cv.summary, (v) => { cv.summary = v; }, () => cv.headline,
       (b) => summaryField.append(b)));
-    const profile = el("details", { class: "rb-section", open: true }, el("summary", {}, "Profile"),
+    const profile = el("details", { class: "rb-section", open: true }, sectionHead("profile", "Profile"),
       el("p", { class: "rb-small", text: "Tip: select some words and press B, I or U (or Ctrl+B, Ctrl+I, Ctrl+U) to make them bold, italic or underlined. Choose the font and text size in Preview." }),
       summaryField);
 

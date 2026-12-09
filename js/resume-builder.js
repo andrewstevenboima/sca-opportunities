@@ -117,13 +117,16 @@
   function setSaved(t) { const s = $("#rb-saved"); if (s) s.textContent = t; }
 
   // ---------- Signed-in user ----------
+  // Building and previewing need no account. The AI helper and downloads do,
+  // because their limits and the CV pass belong to an account.
+  const LOGIN_FIRST = "Log in or create a free account (any email works) to use this. You can still fill in the form yourself.";
   async function token() {
     const session = window.SCA && window.SCA.ready ? await window.SCA.getSession() : null;
     return session && session.access_token;
   }
   async function api(path, body) {
     const t = await token();
-    if (!t) throw new Error("Please log in again.");
+    if (!t) throw new Error(LOGIN_FIRST);
     let r;
     try {
       r = await fetch(`${API}/${path}`, {
@@ -1060,7 +1063,17 @@
     return true;
   }
 
+  /** Downloads need an account (the CV pass is tied to it). The CV is kept
+   *  in this browser, so it is still here after logging in. */
+  function showLogin() {
+    $("#rb-pass").hidden = false;
+    $("#rb-pass-body").replaceChildren(
+      el("p", { style: "margin:0 0 12px", text: "To download, log in or create a free account. Any email address works. Your CV stays saved in this browser." }),
+      el("a", { class: "btn btn-primary", href: "login.html?next=" + encodeURIComponent("resume.html?download=1"), text: "Log in or create an account" }));
+  }
+
   async function download() {
+    if (!(await token())) { showLogin(); return; }
     if (!(await ensurePass())) return;
     if (!(await checkName())) return;
     const pages = await buildPages();
@@ -1076,21 +1089,12 @@
 
   // ---------- Start ----------
   async function start() {
+    // Open to everyone: no account needed to build or preview.
     const session = window.SCA && window.SCA.ready ? await window.SCA.getSession() : null;
-    $("#rb-actions").hidden = !session;
-    if (!session) {
-      $("#rb-signin").hidden = false;
-      $("#rb-app").hidden = true;
-      // Came from the "Download your CV" email: come back to it after login.
-      if (new URLSearchParams(location.search).get("download") === "1") {
-        const a = $("#rb-signin a[href^='login.html']");
-        if (a) a.href = "login.html?next=" + encodeURIComponent("resume.html?download=1");
-      }
-      return;
-    }
-    $("#rb-signin").hidden = true;
+    $("#rb-actions").hidden = false;
+    $("#rb-signin").hidden = !!session;
     $("#rb-app").hidden = false;
-    if (!cv.contact.email && session.user && session.user.email) cv.contact.email = session.user.email;
+    if (session && !cv.contact.email && session.user && session.user.email) cv.contact.email = session.user.email;
     renderForm();
     if (hasContent()) setSaved("Your last CV was restored from this browser");
     loadAiLeft();

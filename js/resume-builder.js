@@ -414,7 +414,8 @@
           el("div", { class: "rb-label-row" }, el("label", { text: "What you did (one point per line)" }),
             formatBar(() => lastPoint || bl.querySelector("input[data-rich]"))));
         item.bullets.forEach((b, bi) => {
-          const input = el("input", { type: "text", "aria-label": `Point ${bi + 1}`, "data-rich": "1" });
+          const input = el("input", { type: "text", "aria-label": `Point ${bi + 1}`, "data-rich": "1",
+            placeholder: bi === 0 ? "e.g. Led a team of 5 to launch a peer-tutoring programme for 120 students, raising pass rates by 18%" : null });
           input.addEventListener("focus", () => { lastPoint = input; });
           input.value = b;
           input.addEventListener("input", () => { item.bullets[bi] = input.value; save(); });

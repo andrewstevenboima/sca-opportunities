@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T10:17:39Z",
+  "updated": "2026-12-10T22:58:04Z",
   "note": "Copied automatically from the SCA Opportunities Google Sheet every hour.",
   "opportunities": [
     {
@@ -1102,6 +1102,63 @@
       "source": "Sciences Po (official)",
       "status": "live",
       "date_posted": "2026-12-04",
+      "raw_jd": ""
+    },
+    {
+      "id": "SCA-2026-166",
+      "category": "Scholarships",
+      "title": "IsDB Scholarship Programs 2027-2028 (Bachelor's, M.Sc., PhD, Postdoc)",
+      "organization": "Islamic Development Bank (IsDB)",
+      "location": "Study abroad (varies by programme)",
+      "remote": "No",
+      "deadline": "2027-01-08",
+      "eligibility_year": "Final Year, Recent Grad",
+      "eligibility_nationality": "Nationals of IsDB member countries (undergraduate and M.Sc. tracks are for least developed member countries); Muslim communities in non-member countries (SPMC)",
+      "field": "All fields (priority for science, technology, high technology)",
+      "tags": "scholarship, fully-funded, undergraduate, masters, phd, islamic-development-bank, africa",
+      "description": "Four IsDB schemes for academically qualified, financially needy applicants: ICF Undergraduate (bachelor's and technical diploma) and M.Sc. for least developed member countries, Merit Scholarship for High Technology (PhD and postdoc) for member countries, and a scheme for Muslim communities in non-member countries. Coverage varies by scheme (typically tuition, monthly allowance, medical insurance). ⚠️ The 8 Jan 2027 deadline comes from scholarship aggregators and is not shown on isdb.org; another aggregator says dates are not yet announced. Eligibility depends on your country and scheme, so read the programme booklet on isdb.org and confirm the deadline before applying.",
+      "apply_link": "https://www.isdb.org/scholarships/scholarship-programs",
+      "source": "IsDB official site; scholarship aggregators",
+      "status": "live",
+      "date_posted": "2026-12-10",
+      "raw_jd": ""
+    },
+    {
+      "id": "SCA-2026-167",
+      "category": "Scholarships",
+      "title": "University of Galway Government of Ireland PhD Scholarships 2027",
+      "organization": "University of Galway",
+      "location": "Galway, Ireland",
+      "remote": "No",
+      "deadline": "2027-02-05",
+      "eligibility_year": "Recent Grad",
+      "eligibility_nationality": "Open to Irish and international applicants",
+      "field": "All disciplines within four research pillars: Health, Creativity Culture and Society, Environment (Earth and Ocean), Data and AI",
+      "tags": "phd, scholarship, ireland, fully-funded, research",
+      "description": "Four-year funded PhD (tuition, stipend of about EUR 25,000 a year, research costs) starting 1 September 2027. HOW TO APPLY: you cannot apply alone. Find and agree with a University of Galway supervisor, who submits the application and forms through the university's research system. Your project must fit one of the four research pillars. ⚠️ Official final deadline for the supervisor is 5 Feb 2027, 17:00 Irish time. Secondary sources say you should contact a supervisor by 8 Jan 2027 and give forms to them by 2 Feb 2027. Start now. Confirm dates and eligibility on the university page.",
+      "apply_link": "https://universityofgalway.ie/about-us/news-and-events/news-archive/2026/december/university-of-galway-government-of-ireland-scholarships-phd-programme-for-2027-is-launched.html",
+      "source": "University of Galway",
+      "status": "live",
+      "date_posted": "2026-12-10",
+      "raw_jd": ""
+    },
+    {
+      "id": "SCA-2026-168",
+      "category": "Competitions",
+      "title": "AO Tea AI for Small Business Scholarship (Essay Competition, Round 1)",
+      "organization": "AO Tea",
+      "location": "Online (organiser based in Portugal)",
+      "remote": "Yes",
+      "deadline": "2027-03-31",
+      "eligibility_year": "Year 2, Year 3, Year 4, Final Year",
+      "eligibility_nationality": "Open to students of any nationality enrolled at a university or college anywhere in the world; must be 18 or over",
+      "field": "Business, Entrepreneurship, Technology, Any field",
+      "tags": "essay-competition, scholarship, ai, small-business, e-commerce, free-entry, worldwide, €1000",
+      "description": "EUR 1,000 award for the most useful student essay on how a small online shop can use AI to grow sales or save time. HOW TO ENTER: write 800 to 1,200 words in English with your own title and at least 3 cited sources. Pick one method and explain step by step how to put it in place, show evidence it works (a real case, a published study or your own test) and name the risks. End with a one-line note on how you used AI, or \"No AI used\". Email the essay as a PDF or DOCX to hello@aotea.store, subject \"AI for Small Business Scholarship - your full name\". In the email give your name, university, country, programme, year of study and confirm you are 18 or over. Free, no account needed. Entries open 21 Dec 2026 and close 31 Mar 2027, 23:59 Lisbon time. Winner announced by 30 Apr 2027. You must be enrolled on the day you send the essay, and the winner must show proof of enrolment and be paid by bank transfer to an account in their own name. ⚠️ First round from a tea company with no past winners to check, and one prize only, so treat it as a low-odds, low-cost entry. The deadline can move by 30 days only if fewer than 10 eligible essays arrive, so do not rely on that.",
+      "apply_link": "https://aotea.store/pages/ai-for-small-business-scholarship",
+      "source": "AO Tea official scholarship page",
+      "status": "live",
+      "date_posted": "2026-12-10",
       "raw_jd": ""
     }
   ]

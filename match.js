@@ -4,7 +4,7 @@
    never stored, never transmitted. Closing the tab erases it.
    ============================================================ */
 
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw18zxmzIiicaePtqdlds9-rioJVjBRXB5c-4wISad6qo7hGRCAnYF7hf-qp1MIeDgg/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwKGV_1SxfLQmQNcNJihRi1FdSiS9mDGWBYdlVnbsiqYxXbUwIUPbVhU1bqOO7e3HdmVw/exec";
 const FALLBACK_JSON = "opportunities.json";
 
 const $ = (s) => document.querySelector(s);

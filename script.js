@@ -5,7 +5,7 @@
 /* -------------------------------------------------------------
    CONFIG — replace with your deployed Apps Script Web App URL
    ------------------------------------------------------------- */
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw18zxmzIiicaePtqdlds9-rioJVjBRXB5c-4wISad6qo7hGRCAnYF7hf-qp1MIeDgg/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwKGV_1SxfLQmQNcNJihRi1FdSiS9mDGWBYdlVnbsiqYxXbUwIUPbVhU1bqOO7e3HdmVw/exec";
 
 // Fallback: if the Apps Script URL is not set, load from local JSON
 // so the site still works during initial setup.

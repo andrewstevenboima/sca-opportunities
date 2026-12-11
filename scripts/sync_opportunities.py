@@ -17,7 +17,7 @@ from pathlib import Path
 
 FEED_URL = (
     "https://script.google.com/macros/s/"
-    "AKfycbw18zxmzIiicaePtqdlds9-rioJVjBRXB5c-4wISad6qo7hGRCAnYF7hf-qp1MIeDgg"
+    "AKfycbwKGV_1SxfLQmQNcNJihRi1FdSiS9mDGWBYdlVnbsiqYxXbUwIUPbVhU1bqOO7e3HdmVw"
     "/exec?action=opportunities"
 )
 OUT = Path(__file__).resolve().parent.parent / "opportunities.json"

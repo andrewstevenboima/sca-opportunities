@@ -3,7 +3,9 @@
  * story as the monitor on studentcompanionai.rw. First the app's loading intro
  * (Imigongo diamonds, the book's pages, the logo and "Welcome to Student
  * Companion AI"), then a question about scholarships typed, sent and answered
- * step by step. The answer lists real listings from opportunities.json.
+ * step by step. The answer and the side panel list the scholarships closing
+ * soonest, read live from the same feed as the opportunities page (the Sheet,
+ * or opportunities.json when it can't be reached), so they never go stale.
  *
  * It plays only while the monitor is on screen. Visitors who ask for less
  * motion see the finished answer, still. Times are ms from the loop start.
@@ -51,14 +53,76 @@
       '<div class="pcs-end"><img src="assets/splash-mark.png" alt="" /><p class="pcs-welcome">' + welcome + "</p></div>";
   }
 
-  var opps = [
-    ["8", "JAN", "Clarendon Scholarship", "University of Oxford · Scholarship"],
-    ["13", "JAN", "Queen Elizabeth Commonwealth Scholarships", "ACU · Scholarship"],
-    ["15", "JAN", "CMU-Africa Mastercard Foundation Scholars", "Kigali · Scholarship"],
-  ].map(function (o) {
-    return '<div class="oi"><div class="dt">' + o[0] + "<small>" + o[1] + "</small></div><div><b>" + o[2] +
-      "</b><p>" + o[3] + '</p><span class="vd">View details ↗</span></div></div>';
-  }).join("");
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+    "August", "September", "October", "November", "December"];
+
+  // "2027-01-08" (or a full ISO time, or "8 January 2027") -> {y, m, d}, else null.
+  function dateParts(raw) {
+    var s = String(raw || "").trim();
+    var iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+    if (iso) return { y: +iso[1], m: +iso[2] - 1, d: +iso[3] };
+    if (/^rolling|annual|verify|until/i.test(s)) return null;
+    var t = new Date(s);
+    return isNaN(t.getTime()) ? null : { y: t.getFullYear(), m: t.getMonth(), d: t.getDate() };
+  }
+  function key(p) { return p.y * 10000 + (p.m + 1) * 100 + p.d; }
+
+  // Open listings with a deadline from today on, closest first.
+  function upcoming(list) {
+    var now = new Date();
+    var today = key({ y: now.getFullYear(), m: now.getMonth(), d: now.getDate() });
+    return list
+      .filter(function (o) { return (o.status || "live").toLowerCase() === "live" && o.title; })
+      .map(function (o) { return { o: o, p: dateParts(o.deadline) }; })
+      .filter(function (x) { return x.p && key(x.p) >= today; })
+      .sort(function (a, b) { return key(a.p) - key(b.p); });
+  }
+  // Shorter titles for the small screen: no "(…)" extras or " – " subtitles.
+  function short(t) {
+    var s = String(t).replace(/\s*\([^)]*\)/g, "").split(/\s+[–—]\s+/)[0].trim();
+    return s || String(t);
+  }
+  function isScholarship(o) { return /scholar/i.test(o.category || ""); }
+  function kind(o) { return String(o.category || "Opportunity").replace(/s$/, ""); }
+
+  function fill(list) {
+    var all = upcoming(list);
+    var sch = all.filter(function (x) { return isScholarship(x.o); });
+    var top = sch.slice(0, 3);
+    // The panel: the next scholarships, then other open listings closing soon.
+    var rest = sch.slice(3).concat(all.filter(function (x) { return !isScholarship(x.o); }));
+    rest.sort(function (a, b) { return key(a.p) - key(b.p); });
+    var side = rest.slice(0, 3);
+    if (!top.length) return false;
+
+    var words = ["", "This one is", "These two are", "These three are"];
+    var items = top.map(function (x, i) {
+      return '<li data-s="' + (i + 2) + '"><b>' + (i + 1) + "</b><span><strong>" + esc(short(x.o.title)) +
+        "</strong>, closes " + x.p.d + " " + MONTHS[x.p.m] + ".</span></li>";
+    }).join("");
+    $("intro").textContent = words[top.length] + " open now, closest deadline first:";
+    $("list").innerHTML = items;
+    $("panel").innerHTML = side.map(function (x) {
+      return '<div class="oi"><div class="dt">' + x.p.d + "<small>" + MONTHS[x.p.m].slice(0, 3).toUpperCase() +
+        "</small></div><div><b>" + esc(short(x.o.title)) + "</b><p>" + esc(x.o.organization || "") +
+        (x.o.organization ? " · " : "") + esc(kind(x.o)) + '</p><span class="vd">View details ↗</span></div></div>';
+    }).join("");
+    parts = Array.prototype.slice.call(stage.querySelectorAll("[data-s]"));
+    return true;
+  }
+
+  // The same feed as the opportunities page: the Sheet, else the JSON copy.
+  function load() {
+    var live = typeof APPS_SCRIPT_URL === "string" && APPS_SCRIPT_URL && APPS_SCRIPT_URL.indexOf("REPLACE_") !== 0;
+    function get(url) {
+      return fetch(url).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (d) { return Array.isArray(d) ? d : (d && d.opportunities) || []; });
+    }
+    var json = function () { return get("opportunities.json"); };
+    return (live ? get(APPS_SCRIPT_URL + "?action=opportunities").catch(json) : json())
+      .then(function (list) { return fill(list) || json().then(fill); })
+      .catch(function () { return false; });
+  }
 
   var send = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>';
 
@@ -88,17 +152,15 @@
     '<div class="a" data-m="a"><img src="assets/logo.png" alt="" />' +
     '<div class="pc-dots" data-m="dots"><i></i><i></i><i></i></div>' +
     '<div data-m="ans">' +
-    '<p data-s="1">These three are open now, closest deadline first:</p><ol>' +
-    '<li data-s="2"><b>1</b><span><strong>IsDB Scholarship Programs 2027-2028</strong>, closes 8 January.</span></li>' +
-    '<li data-s="3"><b>2</b><span><strong>AU Emerging Global Leader Scholarship</strong>, closes 15 January.</span></li>' +
-    '<li data-s="4"><b>3</b><span><strong>Reach Oxford Scholarship 2027</strong>, closes 26 January.</span></li></ol>' +
+    '<p data-s="1" data-m="intro"></p><ol data-m="list"></ol>' +
     '<div class="src" data-s="5"><span>SCA Opportunities</span><span>Verified listings</span></div>' +
     '<div class="human" data-s="6"><b>See every open scholarship</b>on career.studentcompanionai.rw</div>' +
     "</div></div></div>" +
     '<div class="comp"><span data-m="input">Ask a question...</span><span class="send" data-m="send">' + send + "</span></div>" +
     '<p class="disc">Answers can be wrong. Check important details with the relevant office.</p></div>' +
     '<div class="op"><div class="tabs"><b>Latest</b><span>Saved</span></div>' +
-    '<div class="chips"><b>All</b><span>Scholarship</span><span>Internship</span><span>Job</span></div>' + opps +
+    '<div class="chips"><b>All</b><span>Scholarship</span><span>Internship</span><span>Job</span></div>' +
+    '<div data-m="panel"></div>' +
     "</div></div></div></div></div>" +
     '<div class="pc-neck"></div><div class="pc-base"></div></div>';
 
@@ -153,9 +215,17 @@
     $("send").classList.toggle("pc-ready", typed.length === QUESTION.length && !sent);
   }
 
-  // Before it plays (and for less motion): the finished answer.
-  render(LOOP - 1, -1);
-  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  // Before it plays (and for less motion): the finished answer, once the
+  // listings are in. With no open scholarship deadlines, the section hides.
+  var section = stage.closest("section") || stage;
+  load().then(function (ok) {
+    if (!ok) { section.hidden = true; return; }
+    render(LOOP - 1, -1);
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    play();
+  });
+
+  function play() {
 
   var timer = null, start = 0, loop = 0;
   function run() {
@@ -175,4 +245,5 @@
     if (on && !timer) run();
     if (!on && timer) { clearInterval(timer); timer = null; }
   }, { threshold: 0.25 }).observe(screen);
+  }
 })();

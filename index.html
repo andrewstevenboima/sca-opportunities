@@ -94,6 +94,7 @@
   }
   </script>
   <link rel="stylesheet" href="imigongo.css" />
+  <link rel="stylesheet" href="monitor.css" />
 </head>
 <body>
   <!-- Intro on every page load (styles in imigongo.css) -->
@@ -220,6 +221,19 @@
         </div>
         <a href="opportunities.html" class="btn btn-primary" tabindex="-1">Browse</a>
       </div>
+    </div>
+  </section>
+
+  <!-- ========== ASK STUDENT COMPANION (js/monitor.js) ========== -->
+  <section class="ask-monitor" aria-labelledby="ask-monitor-title">
+    <div class="container">
+      <div class="ask-monitor-copy">
+        <span class="ask-monitor-eyebrow">Ask Student Companion</span>
+        <h2 id="ask-monitor-title">Not sure where to start? Just ask.</h2>
+        <p>Student Companion knows every listing on this site. Ask which scholarships, internships or fellowships are open, and get them with their deadlines in seconds.</p>
+        <a href="https://chat.studentcompanionai.rw" class="btn btn-primary" target="_blank" rel="noopener">Ask Student Companion ↗</a>
+      </div>
+      <div class="pc-stage" id="ask-monitor-stage" aria-hidden="true"></div>
     </div>
   </section>
 
@@ -354,6 +368,7 @@
   <script src="js/supabase-client.js"></script>
   <script src="script.js"></script>
   <script src="js/banner.js"></script>
+  <script src="js/monitor.js"></script>
   <!-- Student Companion mini chat (test of the partner-site integration) -->
   <script src="https://chat.studentcompanionai.rw/widget.js" defer data-label="Ask Student Companion"></script>
 </body>

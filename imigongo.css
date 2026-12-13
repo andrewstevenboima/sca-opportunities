@@ -93,8 +93,9 @@ em { color: var(--laterite); font-style: normal; }
   background: var(--imigongo-band) repeat-x left bottom / 10px 10px;
   border-top: 1.5px solid var(--soot);
 }
-/* The app icon is a rounded tile with white corners; clip it rather than box it */
-.brand-mark, img[src*="logo.png"] { background: transparent; padding: 0; clip-path: inset(0 round 22%); }
+/* Keep the Student Companion logo exactly as styles.css draws it: the dark
+   rounded tile, untouched by the square-corner reset above. */
+.brand-mark, .footer-mark { border-radius: 8px !important; }
 .brand-sub { color: var(--ink-mute); letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.65rem; font-weight: 600; }
 .site-nav a, .nav-dropdown-toggle { color: var(--soot); font-weight: 600; }
 .site-nav a:not(.nav-cta):hover, .nav-active, .site-nav a[aria-current="page"] { color: var(--laterite) !important; }

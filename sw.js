@@ -6,7 +6,7 @@
    files) — the activate handler below deletes any cache whose name
    doesn't match the current version.
    ============================================================= */
-const CACHE_VERSION = "v28";
+const CACHE_VERSION = "v29";
 const CACHE_NAME = `sca-opportunities-${CACHE_VERSION}`;
 
 // The "app shell" — precached on install so the site opens instantly
@@ -29,6 +29,7 @@ const PRECACHE_URLS = [
   "/terms.html",
   "/styles.css",
   "/imigongo.css",
+  "/monitor.css",
   "/auth.css",
   "/community.css",
   "/legal.css",
@@ -41,6 +42,7 @@ const PRECACHE_URLS = [
   "/js/member.js",
   "/js/messages.js",
   "/js/banner.js",
+  "/js/monitor.js",
   "/js/regions.js",
   "/js/site-nav.js",
   "/js/students.js",

@@ -95,6 +95,8 @@
   <link rel="stylesheet" href="imigongo.css" />
 </head>
 <body>
+  <!-- Intro on every page load (styles in imigongo.css) -->
+  <div class="sca-intro" aria-hidden="true" style="--intro-img:url('assets/banner-future-of-work.jpg')"><i class="d1"></i><i class="d2"></i><i class="d3"></i><i class="d4"></i><i class="d5"></i><span class="sca-intro-pic"></span><span class="sca-intro-ring"></span></div>
 
   <!-- Skip to content for accessibility -->
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -179,9 +181,9 @@
   <main id="main-content" role="main">
 
   <!-- ========== HERO (photo background) ========== -->
-  <section id="top" class="hero hero-photo" aria-labelledby="hero-title">
+  <section id="top" class="hero hero-photo hero-banner" data-freeze aria-labelledby="hero-title">
     <div class="hero-overlay" aria-hidden="true"></div>
-    <div class="container hero-inner">
+    <div class="container hero-inner banner-full">
       <span class="hero-eyebrow">For African Undergraduates</span>
       <h1 id="hero-title" class="hero-title">
         Your future is opening doors. <em>We help you find them.</em>
@@ -207,6 +209,17 @@
       <div class="scroll-mouse" aria-hidden="true"><div class="scroll-dot"></div></div>
       <span class="scroll-label">Scroll</span>
     </a>
+
+    <!-- Slim bar shown once the banner is scrolled past (js/banner.js) -->
+    <div class="banner-bar">
+      <div class="container">
+        <div class="banner-bar-text">
+          <span class="banner-bar-title">Your future is opening doors.</span>
+          <span class="banner-bar-sub"><strong data-live-count>50+</strong> live opportunities</span>
+        </div>
+        <a href="opportunities.html" class="btn btn-primary" tabindex="-1">Browse</a>
+      </div>
+    </div>
   </section>
 
   <!-- ========== LIVE OPPORTUNITIES PREVIEW ========== -->
@@ -339,6 +352,7 @@
   <script src="js/regions.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="script.js"></script>
+  <script src="js/banner.js"></script>
   <!-- Student Companion mini chat (test of the partner-site integration) -->
   <script src="https://chat.studentcompanionai.rw/widget.js" defer data-label="Ask Student Companion"></script>
 </body>

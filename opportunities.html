@@ -95,6 +95,8 @@
   <link rel="stylesheet" href="imigongo.css" />
 </head>
 <body>
+  <!-- Intro on every page load (styles in imigongo.css) -->
+  <div class="sca-intro" aria-hidden="true" style="--intro-img:url('assets/banner-no-ai-without-you.jpg')"><i class="d1"></i><i class="d2"></i><i class="d3"></i><i class="d4"></i><i class="d5"></i><span class="sca-intro-pic"></span><span class="sca-intro-ring"></span></div>
 
   <!-- Skip to content for accessibility -->
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -170,10 +172,24 @@
   <main id="main-content" role="main">
 
   <!-- ========== PAGE HEADER ========== -->
-  <section class="page-header">
-    <div class="container">
-      <h1 class="page-title">Opportunities</h1>
-      <p class="page-lead">All <span data-live-count>—</span> verified opportunities. Filter by category, country or year of study, then open any one to read the full details on the organisation’s own website.</p>
+  <section class="page-header page-banner" data-freeze>
+    <div class="container banner-full">
+      <div>
+        <h1 class="page-title">Opportunities</h1>
+        <p class="page-lead">All <span data-live-count>—</span> verified opportunities. Filter by category, country or year of study, then open any one to read the full details on the organisation’s own website.</p>
+      </div>
+      <figure class="banner-pic">
+        <img src="assets/banner-no-ai-without-you.jpg" width="1280" height="720" alt="Andrew Steven Boima, founder of Student Companion AI, beside the words: There is no AI without you." />
+      </figure>
+    </div>
+    <div class="banner-bar" aria-hidden="true">
+      <div class="container">
+        <div class="banner-bar-text">
+          <span class="banner-bar-title">Opportunities</span>
+          <span class="banner-bar-sub"><span data-live-count>—</span> verified opportunities</span>
+        </div>
+        <img class="banner-bar-thumb" src="assets/banner-no-ai-without-you.jpg" alt="" />
+      </div>
     </div>
 
     <!-- Scroll indicator -->
@@ -343,6 +359,7 @@
   <script src="js/regions.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="script.js"></script>
+  <script src="js/banner.js"></script>
   <!-- Student Companion mini chat (test of the partner-site integration) -->
   <script src="https://chat.studentcompanionai.rw/widget.js" defer data-label="Ask Student Companion"></script>
 </body>

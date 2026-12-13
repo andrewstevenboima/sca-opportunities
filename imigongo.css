@@ -204,3 +204,125 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--laterite); }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* =============================================================
+   Page banners with the founder pictures, frozen on scroll
+   (js/banner.js), and the Imigongo intro on every page load.
+   ============================================================= */
+
+/* ---------- Frozen banner (shared) ---------- */
+/* overflow-x: hidden on html/body turns them into scroll boxes, which
+   stops position: sticky (the menu and the banner) from pinning. clip
+   still blocks sideways scrolling without that side effect. */
+@supports (overflow-x: clip) { html, body { overflow-x: clip; } }
+[data-freeze] { --p: 0; --bar-h: 84px; }
+[data-freeze].is-frozen { position: sticky; z-index: 40; }
+.banner-full { opacity: calc(1 - var(--p) * 1.8); }
+.banner-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: var(--bar-h); z-index: 3;
+  opacity: calc(var(--p) * 1.6 - .6); pointer-events: none;
+  display: flex; align-items: center;
+}
+.banner-bar .container { display: flex; align-items: center; gap: 16px; width: 100%; }
+.banner-bar-text { min-width: 0; }
+.banner-bar-title {
+  display: block; font-family: var(--font-display, "Bricolage Grotesque", system-ui, sans-serif);
+  font-weight: 800; font-size: 1.35rem; line-height: 1.1; letter-spacing: -.02em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.banner-bar-sub { display: block; font-size: .85rem; margin-top: 2px; }
+.is-collapsed .banner-full { pointer-events: none; }
+.is-collapsed .banner-bar { pointer-events: auto; }
+
+/* ---------- Home: "The future of work" ---------- */
+.hero.hero-photo.hero-banner {
+  background: var(--soot) url('assets/banner-future-of-work.jpg') right center / auto 100% no-repeat;
+  min-height: 540px;
+}
+.hero.hero-photo.hero-banner .hero-overlay {
+  background: linear-gradient(90deg, var(--soot) 0%, rgba(30,27,24,.92) 30%, rgba(30,27,24,.35) 55%, rgba(30,27,24,0) 72%);
+}
+.hero-banner .banner-bar {
+  color: var(--paper);
+  background: linear-gradient(90deg, var(--soot) 0%, var(--soot) 45%, rgba(30,27,24,.55) 75%, rgba(30,27,24,.2) 100%);
+}
+.hero-banner .banner-bar-sub { color: #CFC4AC; }
+.hero-banner .banner-bar-sub strong { color: var(--ochre); }
+.hero-banner .banner-bar .btn { margin-left: auto; padding: .55rem 1rem; font-size: .875rem; }
+@media (max-width: 768px) {
+  .hero.hero-photo.hero-banner {
+    --bar-h: 72px;
+    background: var(--soot) url('assets/banner-future-of-work.jpg') center top / 100% auto no-repeat;
+    min-height: 0; display: block; padding-top: calc(56.25vw - 8px); padding-bottom: var(--s-6, 2rem);
+  }
+  .hero.hero-photo.hero-banner .hero-overlay {
+    background: linear-gradient(180deg, rgba(30,27,24,0) 0, rgba(30,27,24,0) calc(56.25vw - 90px), var(--soot) calc(56.25vw - 6px));
+  }
+  .hero-banner .banner-bar-title { font-size: 1.1rem; }
+  .hero-banner .banner-bar .btn { display: none; }
+}
+
+/* ---------- Inner pages: "No AI without you" ---------- */
+.page-header.page-banner { padding-top: 2.25rem; padding-bottom: 2.25rem; }
+.page-banner .banner-full { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 2.5rem; align-items: center; }
+.page-banner .banner-pic { margin: 0; border: 1.5px solid var(--soot); background: var(--paper); line-height: 0; }
+.page-banner .banner-pic img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.page-banner .banner-bar { background: var(--sisal); border-bottom: 1.5px solid var(--soot); }
+.page-banner .banner-bar-sub { color: var(--ink-soft, #4A433B); }
+.page-banner .banner-bar-thumb {
+  margin-left: auto; height: calc(var(--bar-h) - 16px); aspect-ratio: 16 / 9; object-fit: cover;
+  border: 1.5px solid var(--soot); flex: none;
+}
+@media (max-width: 900px) {
+  .page-banner .banner-full { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .page-banner .banner-pic { max-width: 560px; }
+}
+@media (max-width: 600px) {
+  [data-freeze].page-banner { --bar-h: 68px; }
+  .page-banner .banner-bar-title { font-size: 1.1rem; }
+}
+
+/* ---------- Intro on every page load: Imigongo diamonds unfold,
+   the page's picture opens out of their centre in a ringed circle,
+   the circle widens to fill the screen, then the page shows.
+   Pure CSS, so it always clears itself even if scripts fail. ---------- */
+.sca-intro {
+  position: fixed; inset: 0; z-index: 2147483000; background: var(--soot, #1E1B18);
+  overflow: hidden; pointer-events: none;
+  animation: sca-intro-out .45s 2.15s ease forwards;
+}
+.sca-intro i {
+  position: absolute; left: 50%; top: 50%; width: var(--s); aspect-ratio: 1;
+  border: var(--w) solid var(--c); transform: translate(-50%, -50%) rotate(45deg) scale(0);
+  animation: sca-unfold .55s cubic-bezier(.2,.8,.2,1.1) var(--d) forwards, sca-spin 1.1s 1s linear forwards;
+}
+.sca-intro .d1 { --s: 150vmax; --w: 14px; --c: #C58A2B; --d: 0s; }
+.sca-intro .d2 { --s: 112vmin; --w: 9px; --c: #F7F1E3; --d: .1s; }
+.sca-intro .d3 { --s: 86vmin; --w: 16px; --c: #A6402A; --d: .2s; }
+.sca-intro .d4 { --s: 64vmin; --w: 8px; --c: #F7F1E3; --d: .3s; }
+.sca-intro .d5 { --s: 46vmin; --w: 11px; --c: #C58A2B; --d: .4s; }
+.sca-intro-pic {
+  position: absolute; inset: 0; z-index: 2; background: var(--intro-img) center 30% / cover no-repeat;
+  clip-path: circle(0 at 50% 50%);
+  animation: sca-iris 1.5s .55s cubic-bezier(.65,0,.35,1) forwards;
+}
+.sca-intro-ring {
+  position: absolute; left: 50%; top: 50%; z-index: 3; width: 0; height: 0; border-radius: 50%;
+  border: 5px solid #C58A2B; border-radius: 50% !important; transform: translate(-50%, -50%); opacity: 0;
+  animation: sca-ring 1.5s .55s cubic-bezier(.65,0,.35,1) forwards;
+}
+@keyframes sca-unfold { to { transform: translate(-50%, -50%) rotate(45deg) scale(1); } }
+@keyframes sca-spin { from { transform: translate(-50%, -50%) rotate(45deg) scale(1); } to { transform: translate(-50%, -50%) rotate(90deg) scale(1.15); } }
+@keyframes sca-iris {
+  0% { clip-path: circle(0 at 50% 50%); }
+  30%, 62% { clip-path: circle(24vmin at 50% 50%); }
+  100% { clip-path: circle(120% at 50% 50%); }
+}
+@keyframes sca-ring {
+  0% { width: 0; height: 0; opacity: 1; }
+  30%, 62% { width: calc(48vmin + 10px); height: calc(48vmin + 10px); opacity: 1; }
+  100% { width: 260vmax; height: 260vmax; opacity: 0; }
+}
+@keyframes sca-intro-out { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .sca-intro { display: none; } }
+@media print { .sca-intro { display: none; } }

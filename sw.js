@@ -6,7 +6,7 @@
    files) — the activate handler below deletes any cache whose name
    doesn't match the current version.
    ============================================================= */
-const CACHE_VERSION = "v23";
+const CACHE_VERSION = "v24";
 const CACHE_NAME = `sca-opportunities-${CACHE_VERSION}`;
 
 // The "app shell" — precached on install so the site opens instantly
@@ -40,12 +40,15 @@ const PRECACHE_URLS = [
   "/js/emoji-picker.js",
   "/js/member.js",
   "/js/messages.js",
+  "/js/banner.js",
   "/js/regions.js",
   "/js/site-nav.js",
   "/js/students.js",
   "/js/supabase-client.js",
   "/site.webmanifest",
   "/assets/logo.png",
+  "/assets/banner-future-of-work.jpg",
+  "/assets/banner-no-ai-without-you.jpg",
   "/assets/icon-192.png",
   "/assets/icon-512.png",
 ];

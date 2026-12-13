@@ -1,0 +1,206 @@
+/* =============================================================
+   Imigongo theme — the Student Companion AI look
+   Loaded last on every page, so it wins over styles.css and the
+   page stylesheets without rewriting them.
+
+   Earth palette, square corners, firm soot lines, no soft shadows
+   or glows. The triangle band is drawn in CSS (an inline SVG, a few
+   hundred bytes) so it costs nothing on slow data. The pattern is a
+   placeholder in the Imigongo style until designs commissioned from
+   Imigongo artists (paid and credited) replace it.
+   ============================================================= */
+
+:root {
+  /* Earth palette */
+  --sisal: #EFE6D2;
+  --paper: #F7F1E3;
+  --soot: #1E1B18;
+  --laterite: #A6402A;
+  --laterite-deep: #7E2F1E;
+  --ochre: #C58A2B;
+  --indigo: #23395B;
+  --hairline: #B9AE97;
+
+  /* Map the old tokens onto it, so every rule that uses them follows */
+  --white: var(--paper);
+  --cream: var(--sisal);
+  --cream-deep: #E6DABF;
+  --ink: var(--soot);
+  --ink-soft: #3A342D;
+  --ink-mute: #4A433B;
+  --gold: var(--laterite);
+  --gold-bright: var(--ochre);   /* used as the accent on dark grounds */
+  --gold-soft: var(--hairline);
+  --gold-wash: #EADFC6;
+  --navy: var(--indigo);
+  --navy-soft: #34507A;
+  --line: #D9CDB2;
+  --line-strong: var(--hairline);
+  --green: #3E6B35;
+  --red: var(--laterite);
+
+  --font-display: 'Bricolage Grotesque', 'Noto Sans', system-ui, sans-serif;
+  --font-body: 'Noto Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radius-sm: 0;
+  --radius: 0;
+  --radius-lg: 0;
+
+  --imigongo-band: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Crect width='22' height='22' fill='%231E1B18'/%3E%3Cpolygon points='0,22 11,3 22,22' fill='%23EFE6D2'/%3E%3Cpolygon points='5,22 11,11.5 17,22' fill='%23A6402A'/%3E%3C/svg%3E");
+}
+
+/* ---------- Ground rules ---------- */
+html, body { background: var(--sisal); color: var(--ink-soft); }
+
+*, *::before, *::after { border-radius: 0 !important; box-shadow: none !important; }
+/* People's photos and avatars stay round: they are faces, not boxes */
+img[class*="avatar"], [class*="avatar"], .member-photo, .comment-avatar { border-radius: 50% !important; }
+
+:focus-visible { outline: 2px solid var(--laterite) !important; outline-offset: 2px; }
+
+h1, h2, h3, h4, .section-title, .brand-name {
+  font-family: var(--font-display);
+  color: var(--soot);
+  letter-spacing: -0.02em;
+}
+h1 { font-weight: 800; }
+h2, .section-title { font-weight: 700; }
+h3, h4 { font-weight: 700; }
+em { color: var(--laterite); font-style: normal; }
+
+/* Uppercase tracked labels instead of pill badges */
+.hero-eyebrow, .section-eyebrow, .eyebrow {
+  background: transparent;
+  border: 0;
+  border-left: 4px solid var(--laterite);
+  padding: 0.15rem 0 0.15rem 0.6rem;
+  color: var(--soot);
+  letter-spacing: 0.16em;
+  font-weight: 700;
+}
+
+/* ---------- Header: paper bar, soot rule, triangle band ---------- */
+.site-header {
+  background: var(--paper);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 0;
+}
+.site-header::after {
+  content: "";
+  display: block;
+  height: 10px;
+  background: var(--imigongo-band) repeat-x left bottom / 10px 10px;
+  border-top: 1.5px solid var(--soot);
+}
+/* The app icon is a rounded tile with white corners; clip it rather than box it */
+.brand-mark, img[src*="logo.png"] { background: transparent; padding: 0; clip-path: inset(0 round 22%); }
+.brand-sub { color: var(--ink-mute); letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.65rem; font-weight: 600; }
+.site-nav a, .nav-dropdown-toggle { color: var(--soot); font-weight: 600; }
+.site-nav a:not(.nav-cta):hover, .nav-active, .site-nav a[aria-current="page"] { color: var(--laterite) !important; }
+.site-nav a:not(.nav-cta)::after { background: var(--laterite); height: 2px; }
+.nav-cta {
+  border: 1.5px solid var(--soot) !important;
+  color: var(--soot) !important;
+  background: transparent;
+}
+.nav-cta:hover { background: var(--soot) !important; color: var(--paper) !important; }
+.nav-dropdown-menu { background: var(--paper); border: 1.5px solid var(--soot) !important; }
+.nav-dropdown-menu a:hover { background: var(--sisal); }
+
+/* ---------- Buttons ---------- */
+.btn { font-weight: 600; border-width: 1.5px; transform: none !important; }
+.btn-primary { background: var(--laterite); border-color: var(--laterite); color: var(--paper); }
+.btn-primary:hover { background: var(--laterite-deep); border-color: var(--laterite-deep); color: var(--paper); }
+.btn-ghost { border-color: var(--soot); color: var(--soot); }
+.btn-ghost:hover { background: var(--soot); border-color: var(--soot); color: var(--paper); }
+
+/* ---------- Hero ---------- */
+.hero { background: var(--sisal); }
+.hero-divider { background: var(--soot); height: 1.5px; }
+.hero-dot { color: var(--ochre); }
+.hero.hero-photo .hero-overlay {
+  background: linear-gradient(90deg, rgba(30,27,24,.92) 0%, rgba(30,27,24,.78) 42%, rgba(30,27,24,.2) 74%, rgba(30,27,24,0) 100%);
+}
+.hero.hero-photo { border-bottom: 0; }
+.hero.hero-photo .hero-eyebrow {
+  color: var(--sisal); background: transparent; border: 0; border-left: 4px solid var(--ochre);
+  backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0.15rem 0 0.15rem 0.6rem;
+}
+.hero.hero-photo .hero-title { text-shadow: none; }
+.hero.hero-photo .hero-title em { color: var(--ochre); font-style: normal; font-weight: 800; }
+.hero.hero-photo .btn-primary { background: var(--laterite); border-color: var(--laterite); color: var(--paper); }
+.hero.hero-photo .btn-ghost { border-color: var(--sisal); color: var(--sisal); }
+.hero.hero-photo .btn-ghost:hover { background: var(--sisal); color: var(--soot); }
+
+/* The bouncing mouse reads as template filler; the page already scrolls */
+.scroll-indicator { display: none !important; }
+
+/* ---------- Page headers on inner pages ---------- */
+.page-header { background: var(--sisal) !important; border-bottom: 1.5px solid var(--soot); }
+
+/* ---------- Cards: paper, soot line, laterite edge on hover ---------- */
+.quick-card, .opp-card, .value-card, .home-preview-card, .rc-card, .course-card, .card {
+  background: var(--paper);
+  border: 1.5px solid var(--soot);
+  transform: none !important;
+}
+.quick-card::before { display: none; }
+.quick-card:hover, .opp-card:hover, .value-card:hover, .home-preview-card:hover, .rc-card:hover, .course-card:hover {
+  border-color: var(--soot);
+  box-shadow: inset 5px 0 0 var(--laterite) !important;
+}
+.skeleton-card { background: var(--cream-deep); }
+
+/* ---------- Filters and form fields ---------- */
+input[type="text"], input[type="search"], input[type="email"], input[type="password"], input[type="url"], input[type="tel"], select, textarea {
+  background: var(--paper);
+  border: 1.5px solid var(--soot) !important;
+  color: var(--soot);
+  font-family: var(--font-body);
+}
+input::placeholder, textarea::placeholder { color: #7A7062; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--laterite); }
+
+/* Category pills become exam-paper tabs */
+.tab, .auth-tab {
+  border: 1.5px solid var(--soot) !important;
+  background: var(--paper);
+  color: var(--soot);
+  font-weight: 600;
+}
+.tab.is-active, .auth-tab.is-active {
+  background: var(--soot);
+  color: var(--paper);
+}
+.tab.is-active .tab-count { background: var(--laterite); color: var(--paper); }
+.filters { background: var(--paper); border: 1.5px solid var(--soot); }
+
+/* ---------- Install banner ---------- */
+.install-banner { background: var(--soot); border-top: 1.5px solid var(--ochre); }
+.install-banner-btn { background: var(--ochre); color: var(--soot); }
+.install-banner-btn:hover { background: var(--sisal); }
+
+/* ---------- Dark sections ---------- */
+.signup { background: var(--imigongo-band) repeat-x left top / 10px 10px, var(--soot); color: var(--sisal); }
+.signup::before { display: none; }
+.signup h2, .signup h3 { color: var(--paper); }
+
+/* ---------- Footer: band on top, sisal ground ---------- */
+.site-footer {
+  background: var(--paper);
+  border-top: 0;
+  position: relative;
+}
+.site-footer::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 10px;
+  background: var(--imigongo-band) repeat-x left top / 10px 10px;
+  border-bottom: 1.5px solid var(--soot);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

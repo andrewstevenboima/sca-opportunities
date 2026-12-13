@@ -137,7 +137,15 @@ em { color: var(--laterite); font-style: normal; }
 .scroll-indicator { display: none !important; }
 
 /* ---------- Page headers on inner pages ---------- */
-.page-header { background: var(--sisal) !important; border-bottom: 1.5px solid var(--soot); }
+/* The Imigongo watermark: concentric diamonds pressed into the sisal in a
+   slightly deeper sisal, like a carved clay wall. Quiet enough for text to
+   sit straight on it; shared across the Student Companion sites. */
+:root {
+  --imigongo-watermark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='none' stroke='%23D6C8AA' stroke-width='3'%3E%3Cpath d='M36 4 68 36 36 68 4 36Z'/%3E%3Cpath d='M36 18 54 36 36 54 18 36Z'/%3E%3C/g%3E%3Cpath d='M36 30 42 36 36 42 30 36Z' fill='%23D6C8AA'/%3E%3C/svg%3E");
+}
+.imigongo-watermark,
+.page-header { background: var(--sisal) var(--imigongo-watermark) 0 0 / 72px 72px repeat !important; }
+.page-header { border-bottom: 1.5px solid var(--soot); }
 
 /* ---------- Cards: paper, soot line, laterite edge on hover ---------- */
 .quick-card, .opp-card, .value-card, .home-preview-card, .rc-card, .course-card, .card {

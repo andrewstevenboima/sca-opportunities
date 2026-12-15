@@ -16,10 +16,11 @@
     ".scf-bulb::before{content:'';position:absolute;top:-2px;left:1px;width:3px;height:2px;border-radius:1px;background:#6b6b6b}",
     "@keyframes scf-tw{0%,100%{opacity:1}50%{opacity:.35}}",
     ".scf-anim .scf-bulb{animation:scf-tw 2.4s ease-in-out infinite}",
-    ".scf-greet{position:fixed;border-radius:999px!important;left:16px;bottom:16px;z-index:2147483000;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:10px 12px 10px 14px;border-radius:999px;background:#fff;color:#1a1a1a;border:1px solid rgba(0,0,0,.08);box-shadow:0 10px 30px -12px rgba(0,0,0,.35);font:500 13px/1.3 Inter,system-ui,sans-serif}",
+    ".scf-greet{position:fixed;box-sizing:border-box;border-radius:999px!important;left:16px;bottom:16px;z-index:2147483000;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:10px 12px 10px 14px;border-radius:999px;background:#fff;color:#1a1a1a;border:1px solid rgba(0,0,0,.08);box-shadow:0 10px 30px -12px rgba(0,0,0,.35);font:500 13px/1.3 Inter,system-ui,sans-serif}",
     ".scf-greet b{font-weight:600}",
     ".scf-greet button{flex:none;width:24px;height:24px;border:0;border-radius:50%;background:transparent;color:#6b6b6b;font-size:16px;line-height:1;cursor:pointer}",
     ".scf-greet button:hover{background:rgba(0,0,0,.06)}",
+    "@media (max-width:600px){.scf-greet{bottom:84px}}", // phones: sit above the chat button
     "@media (prefers-color-scheme:dark){.scf-greet{background:#1f1f1f;color:#f2f2f2;border-color:rgba(255,255,255,.12)}}"
   ].join("");
 

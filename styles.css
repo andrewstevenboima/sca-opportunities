@@ -3208,3 +3208,16 @@ em { font-style: italic; color: var(--gold); }
 }
 /* Full-screen views (CV preview, payment box) hide the chat bubble. */
 body.no-chat-bubble .scw-btn, body.no-chat-bubble .scw-panel { display: none !important; }
+
+/* Share and save, side by side on each opportunity */
+.opp-grid .oc-icons { order: 3; margin-left: auto; display: flex; align-items: center; gap: 2px; }
+.opp-grid .oc-icons .oc-save { margin-left: 0; }
+.opp-grid .oc-share {
+  width: 36px; height: 36px; padding: 0; display: grid; place-items: center;
+  border-radius: 6px; color: var(--ink-mute); background: none; border: 1px solid transparent; cursor: pointer;
+}
+.opp-grid .oc-share:hover, .opp-grid .oc-share:focus-visible { color: var(--ink); border-color: var(--line-strong); }
+.opp-grid.is-list .oc-icons { order: 0; margin-left: 0; }
+@media (max-width: 760px) { .opp-grid.is-list .oc-icons { order: 3; margin-left: auto; } }
+/* The opportunity someone opened from a shared link */
+.opp-grid .oc.oc-shared, .opp-grid.is-list .oc.oc-shared { outline: 2px solid var(--gold-bright); outline-offset: -2px; background: var(--gold-wash); }

@@ -6,7 +6,7 @@
    files) — the activate handler below deletes any cache whose name
    doesn't match the current version.
    ============================================================= */
-const CACHE_VERSION = "v30";
+const CACHE_VERSION = "v31";
 const CACHE_NAME = `sca-opportunities-${CACHE_VERSION}`;
 
 // The "app shell" — precached on install so the site opens instantly
@@ -36,6 +36,7 @@ const PRECACHE_URLS = [
   "/script.js",
   "/match.js",
   "/js/account-page.js",
+  "/js/festive.js",
   "/js/auth-page.js",
   "/js/community.js",
   "/js/emoji-picker.js",

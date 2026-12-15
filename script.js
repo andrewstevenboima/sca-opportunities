@@ -406,7 +406,10 @@ function shareContent(trigger, { url, text }) {
 
   document.body.appendChild(menu);
   const rect = trigger.getBoundingClientRect();
-  menu.style.top = `${rect.bottom + 6}px`;
+  // Open upwards when there isn't room below the button.
+  const below = rect.bottom + 6;
+  const fitsBelow = below + menu.offsetHeight <= window.innerHeight - 8;
+  menu.style.top = `${fitsBelow ? below : Math.max(8, rect.top - menu.offsetHeight - 6)}px`;
   menu.style.left = `${Math.min(rect.left, window.innerWidth - 200)}px`;
 
   menu.querySelector(".share-menu-copy").addEventListener("click", async () => {
@@ -815,6 +818,7 @@ async function loadOpportunities() {
     populateLocationFilter();
 
     applyFilters();
+    showSharedOpportunity();
   } catch (err) {
     console.error("[SCA] Failed to load opportunities:", err);
     showError();
@@ -1102,11 +1106,67 @@ function updatePager() {
     `<button type="button" class="pager-btn pager-step" data-page="${state.page + 1}" ${atEnd ? "disabled" : ""}>Next ›</button>`;
 }
 
-// One listener for every card, present and future: save.
+/* -------------------------------------------------------------
+   Share one opportunity: opportunities.html?o=<id>&t=<title> opens the
+   list on the page that holds it and highlights it. The title is in the
+   link too because a few opportunities share an id.
+   ------------------------------------------------------------- */
+function slugify(text) {
+  return String(text || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+}
+
+function opportunityLink(o, id) {
+  const url = new URL("opportunities.html", window.location.href);
+  url.search = "";
+  url.hash = "";
+  url.searchParams.set("o", id);
+  url.searchParams.set("t", slugify(o.title));
+  return url.toString();
+}
+
+function shareOpportunity(btn) {
+  const id = btn.dataset.shareId;
+  const card = btn.closest(".oc");
+  const title = card ? card.querySelector(".oc-title")?.textContent.trim() : "";
+  const o = state.filtered.find((x, i) => String(x.id || `${x.title}-${i}`) === id && (!title || x.title === title))
+    || state.all.find((x) => String(x.id || "") === id) || { title };
+  const deadline = o.deadline && !/until|rolling|open/i.test(o.deadline) ? ` Deadline: ${o.deadline}.` : "";
+  const text = `${o.title || "An opportunity"}${o.organization ? ` (${o.organization})` : ""}.${deadline} Found on SCA Opportunities:`;
+  shareContent(btn, { url: opportunityLink(o, id), text });
+}
+
+function showSharedOpportunity() {
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get("o");
+  if (!id) return;
+  const slug = params.get("t") || "";
+  const matches = (o, i) => String(o.id || `${o.title}-${i}`) === id;
+  let index = state.filtered.findIndex((o, i) => matches(o, i) && (!slug || slugify(o.title) === slug));
+  if (index < 0) index = state.filtered.findIndex(matches);
+  if (index < 0) {
+    showToast("That opportunity is no longer listed. Here are the current ones.");
+    return;
+  }
+  state.page = Math.floor(index / PAGE_SIZE);
+  renderGrid();
+  const card = grid.children[index % PAGE_SIZE];
+  if (!card) return;
+  card.classList.add("oc-shared");
+  card.scrollIntoView({ behavior: "smooth", block: "center" });
+  setTimeout(() => card.classList.remove("oc-shared"), 4000);
+}
+
+// One listener for every card, present and future: save and share.
 function wireGrid() {
   if (!grid || grid.dataset.wired) return;
   grid.dataset.wired = "1";
   grid.addEventListener("click", async (e) => {
+    const share = e.target.closest(".oc-share");
+    if (share) {
+      e.preventDefault();
+      shareOpportunity(share);
+      return;
+    }
     const bookmark = e.target.closest(".oc-save");
     if (bookmark) {
       e.preventDefault();
@@ -1163,9 +1223,14 @@ function cardHTML(o, i) {
       </div>
 
       <div class="oc-side">
+        <div class="oc-icons">
+        <button class="oc-share" type="button" aria-label="Share ${escapeAttr(o.title || "this opportunity")}" title="Share" data-share-id="${id}">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>
+        </button>
         <button class="oc-save" type="button" aria-pressed="${bookmarked}" aria-label="${bookmarked ? "Remove from saved" : "Save this opportunity"}" title="${bookmarked ? "Saved" : "Save"}" data-id="${id}">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 3.5h12a.5.5 0 0 1 .5.5v16.2a.3.3 0 0 1-.48.24L12 16l-6.02 4.44a.3.3 0 0 1-.48-.24V4a.5.5 0 0 1 .5-.5z" fill="${bookmarked ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
         </button>
+        </div>
         ${href ? `
         <a href="${href}" target="_blank" rel="noopener" class="oc-view"
            aria-label="View details of ${escapeAttr(o.title || "this opportunity")} on ${escapeAttr(source || "the organisation's website")} (opens in a new tab)">View details <span aria-hidden="true">↗</span></a>

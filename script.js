@@ -385,7 +385,11 @@ function wireNavDropdown() {
 // custom menu with direct platform links + copy-link on browsers
 // that don't support navigator.share (most desktop browsers).
 function shareContent(trigger, { url, text }) {
-  if (navigator.share) {
+  // Phones and tablets: the system share sheet (it has its own Copy).
+  // Computers get our menu, so Copy link is always one click away; the
+  // system sheet (AirDrop, Mail, ...) stays available under "More options".
+  const touchFirst = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+  if (navigator.share && touchFirst) {
     navigator.share({ text, url }).catch(() => {});
     return;
   }
@@ -401,8 +405,9 @@ function shareContent(trigger, { url, text }) {
     { label: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}` },
   ];
   menu.innerHTML =
+    `<button type="button" class="share-menu-copy">Copy link</button>` +
     links.map((l) => `<a href="${l.href}" target="_blank" rel="noopener">${l.label}</a>`).join("") +
-    `<button type="button" class="share-menu-copy">Copy link</button>`;
+    (navigator.share ? `<button type="button" class="share-menu-more">More options…</button>` : "");
 
   document.body.appendChild(menu);
   const rect = trigger.getBoundingClientRect();
@@ -420,6 +425,12 @@ function shareContent(trigger, { url, text }) {
       showToast("Couldn't copy the link.");
     }
     menu.remove();
+  });
+
+  const more = menu.querySelector(".share-menu-more");
+  if (more) more.addEventListener("click", () => {
+    menu.remove();
+    navigator.share({ text, url }).catch(() => {});
   });
 
   menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => menu.remove()));

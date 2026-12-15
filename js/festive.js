@@ -3,7 +3,8 @@
    31 January 2027 (Kigali time). No libraries, no network requests. */
 (function () {
   var END = Date.parse("2027-01-31T22:00:00Z"); // 1 Feb 2027 00:00 in Kigali
-  if (Date.now() >= END) return;
+  if (Date.now() >= END || window.__scFestive) return; // run once, even if the page loads the script again
+  window.__scFestive = true;
   var KEY = "sc_festive_greeting_closed_2027";
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var COLOURS = ["#C8102E", "#D4AF37", "#2F7D4A", "#1F6FB2", "#E07A1F"];

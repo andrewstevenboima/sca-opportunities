@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T06:59:45Z",
+  "updated": "2026-12-18T16:19:55Z",
   "note": "Copied automatically from the SCA Opportunities Google Sheet every hour.",
   "opportunities": [
     {
@@ -1539,6 +1539,25 @@
       "source": "Yenching Academy (Peking University); listing sites",
       "status": "live",
       "date_posted": "2026-12-15",
+      "raw_jd": ""
+    },
+    {
+      "id": "SCA-2026-190",
+      "category": "Internships",
+      "title": "Operations Intern, BRAC UPGI Rwanda",
+      "organization": "BRAC International",
+      "location": "Kigali, Rwanda",
+      "remote": "No",
+      "deadline": "2026-12-31",
+      "eligibility_year": "Final Year, Recent Grad",
+      "eligibility_nationality": "No nationality requirement listed, but fluent Kinyarwanda and English are required",
+      "field": "Operations, Logistics, Procurement, Project Management, Business Administration, Public Administration, Finance",
+      "tags": "internship, rwanda, kigali, brac, operations, logistics, procurement, kinyarwanda, entry-level",
+      "description": "Full-time internship at BRAC International's UPGI programme in Kigali. You support office administration, filing and trackers; procurement paperwork and vendor follow-up; travel, event and field logistics; payment-support documents; and inventory and asset records, under supervision and with field visits. WHO CAN APPLY: you must be in the final semester of a bachelor's degree with most coursework done, or a graduate who finished studies within the last year. No experience required; volunteering, university projects, student leadership or earlier internships count in your favour. Preferred fields include business administration, logistics, procurement, project management, public administration, finance, management, operations and development studies. HOW TO APPLY: use the Apply button on the BRAC job page (you can also apply with LinkedIn or Indeed). The form asks for your name, email, phone, resume and LinkedIn profile. Only complete applications are accepted and shortlisted candidates are contacted. ⚠️ Fluent English AND Kinyarwanda are required; working French is an advantage. ⚠️ The page does not state a stipend or how long the internship lasts, so check before applying. ⚠️ The role is in Kigali and relocation support is not mentioned. ⚠️ Closes 31 December 2026, so apply right away.",
+      "apply_link": "https://bracinternational.hire.trakstar.com/jobs/fk0z4ks",
+      "source": "BRAC International careers (Trakstar)",
+      "status": "live",
+      "date_posted": "2026-12-18",
       "raw_jd": ""
     }
   ]

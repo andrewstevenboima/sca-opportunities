@@ -140,7 +140,8 @@ async function readFile(file) {
   if (name.endsWith(".pdf")) {
     if (!window.pdfjsLib) throw new Error("PDF reader unavailable — please paste your CV text instead.");
     const buf = await file.arrayBuffer();
-    const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+    // isEvalSupported: false — CVE-2024-4367: a crafted PDF must not be able to run code.
+    const pdf = await window.pdfjsLib.getDocument({ data: buf, isEvalSupported: false }).promise;
     let out = "";
     for (let i = 1; i <= pdf.numPages; i++) {
       const page = await pdf.getPage(i);
